@@ -40,7 +40,8 @@ def _active_profiles(project: Path) -> list:
     names = sorted(set(detect_matched(project)) | set(kit_json.get("profiles", {})))
     names = [n for n in names if (PROFILES / n / "profile.json").is_file()]
     raw = [load_profile(n) for n in names]
-    analysis = analyze_tooling(project, raw, kit_json.get("decisions", {}))
+    analysis = analyze_tooling(project, raw, kit_json.get("decisions", {}),
+                                kit_json.get("tooling_level", "full"))
     return [effective_profile(p, analysis) for p in raw]
 
 

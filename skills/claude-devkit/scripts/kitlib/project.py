@@ -34,6 +34,7 @@ from .tooling import (
     effective_profile,
     normalize_decision,
     record_decisions,
+    resolve_tooling_level,
     tooling_report,
 )
 from .render import (
@@ -229,7 +230,8 @@ def run(project: Path, profile_names: list, ctx: dict, dry: bool, *, full: bool,
                 for s, cs in ctx_decisions.items()}
     for stack, concerns in incoming.items():
         decisions.setdefault(stack, {}).update(concerns)
-    analysis = analyze_tooling(project, list(raw.values()), decisions)
+    level = resolve_tooling_level(ctx, previous)
+    analysis = analyze_tooling(project, list(raw.values()), decisions, level)
     record_decisions(decisions, incoming, analysis, report)
     effective = {name: effective_profile(p, analysis) for name, p in raw.items()}
     report.extend(tooling_report(analysis))
@@ -325,7 +327,7 @@ def run(project: Path, profile_names: list, ctx: dict, dry: bool, *, full: bool,
     bucket = recorded_ignore.setdefault(ignore_target, [])
     bucket.extend(line for line in ignore_added if line not in bucket)
     created = list(dict.fromkeys([*previous.get("created_files", []), *created_ignore]))
-    extra = {"added_permissions": recorded_perms, "added_ignore": recorded_ignore}
+    extra = {"added_permissions": recorded_perms, "added_ignore": recorded_ignore, "tooling_level": level}
     if created:
         extra["created_files"] = created  # files that did not exist before the kit (uninstall may delete them if left empty)
     write_kit_json(project, profiles, previous, managed, rendered_state, decisions, effective, dry, report, ctx,
@@ -360,7 +362,7 @@ def cmd_decide(args) -> None:
     if args.profile not in kit_json.get("profiles", {}) or not (PROFILES / args.profile / "profile.json").is_file():
         raise SystemExit(f"Profile '{args.profile}' is not configured in this project.")
     profile = load_profile(args.profile)
-    analysis = analyze_tooling(project, [profile], kit_json.get("decisions", {}))
+    analysis = analyze_tooling(project, [profile], kit_json.get("decisions", {}), kit_json.get("tooling_level", "full"))
     report = []
     decisions = kit_json.setdefault("decisions", {})
     record_decisions(decisions, {args.profile: {args.concern: args.choice}}, analysis, report)

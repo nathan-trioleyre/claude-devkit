@@ -7,7 +7,8 @@ import re
 from datetime import date
 from pathlib import Path
 
-from .core import COMMAND_KEYS_NEEDING_VERIFY, DECISION_CHOICES, MAX_MARKER_BYTES, read_json
+from .core import (COMMAND_KEYS_NEEDING_VERIFY, DECISION_CHOICES, LEVEL_SKIPPED_CONCERNS, MAX_MARKER_BYTES,
+                   TOOLING_LEVELS, read_json)
 from .detect import collect_project_files, file_matches
 from .settings import _kit_hook_tag
 
@@ -66,7 +67,15 @@ def normalize_decision(value) -> dict:
     return decision
 
 
-def analyze_tooling(project: Path, profiles: list, decisions: dict) -> list:
+def resolve_tooling_level(ctx: dict, previous: dict) -> str:
+    """tooling_level from the context, else the one recorded in kit.json, else full."""
+    level = ctx.get("tooling_level") or previous.get("tooling_level") or "full"
+    if level not in TOOLING_LEVELS:
+        raise SystemExit(f"Invalid tooling_level {level!r}: expected one of {', '.join(TOOLING_LEVELS)}")
+    return level
+
+
+def analyze_tooling(project: Path, profiles: list, decisions: dict, level: str = "full") -> list:
     """One entry per tooling concern: what the kit prefers, what the project already uses, and the outcome.
 
     status: none (kit active/configured) | missing (no tool or config detected, preset available)
@@ -75,9 +84,11 @@ def analyze_tooling(project: Path, profiles: list, decisions: dict) -> list:
     effective: what the kit actually applies (adopt_kit | keep_existing | keep_both | skip).
     A "missing" concern is withheld (effective skip) until adopt_kit is recorded: the kit never
     puts a command in the lint/verify chain for a tool the project does not have.
+    status "level": the project's tooling_level (light/none) skips this concern (nothing to adopt, nothing to report).
     """
     rel_files = collect_project_files(project)
     hooks = foreign_hooks(project)
+    level_skips = LEVEL_SKIPPED_CONCERNS.get(level, frozenset())
     results = []
     for p in profiles:
         for item in p.get("tooling", []):
@@ -96,6 +107,9 @@ def analyze_tooling(project: Path, profiles: list, decisions: dict) -> list:
             if not existing:
                 if recorded and recorded["choice"] == "skip":
                     status, effective = "resolved", "skip"
+                elif (concern in level_skips and not kit_evidence
+                      and not (recorded and recorded["choice"] in ("adopt_kit", "keep_both"))):
+                    status, effective = "level", "skip"  # tooling_level says: no such tool, and do not nag
                 elif not kit_evidence and has_preset:
                     status = "missing"
                     adopted = bool(recorded) and recorded["choice"] in ("adopt_kit", "keep_both")

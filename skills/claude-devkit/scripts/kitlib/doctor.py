@@ -59,7 +59,8 @@ def cmd_doctor(args) -> None:
     warns = []
     profile_names = [n for n in kit_json.get("profiles", {}) if (PROFILES / n / "profile.json").is_file()]
     raw_profiles = [load_profile(n) for n in profile_names]
-    analysis = analyze_tooling(project, raw_profiles, kit_json.get("decisions", {}))
+    analysis = analyze_tooling(project, raw_profiles, kit_json.get("decisions", {}),
+                                kit_json.get("tooling_level", "full"))
     effective = [effective_profile(p, analysis) for p in raw_profiles]
     for a in analysis:
         label = f"{a['stack']}/{a['concern']}"
@@ -74,6 +75,8 @@ def cmd_doctor(args) -> None:
             state = "adopted but not installed yet" if a["effective"] != "skip" else "withheld from commands and verify"
             warns.append(f"missing tooling {label}: no {a['kit']['name']} config detected, {state} "
                          f"(install the preset then `apply.py decide --profile {a['stack']} --concern {a['concern']} --choice adopt_kit`, or `--choice skip`)")
+        elif a["status"] == "level":
+            oks.append(f"tooling {label}: skipped (tooling_level={kit_json.get('tooling_level', 'full')})")
         elif a["status"] == "resolved":
             detail = names or "preset"
             oks.append(f"tooling {label}: {a['effective']} ({detail})")

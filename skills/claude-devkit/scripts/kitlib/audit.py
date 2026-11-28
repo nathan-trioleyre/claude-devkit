@@ -19,7 +19,8 @@ def cmd_audit(args) -> None:
     names = args.profiles or sorted(set(detect_matched(project)) | set(kit_json.get("profiles", {})))
     names = [n for n in names if (PROFILES / n / "profile.json").is_file()]
     profiles = [load_profile(n) for n in names]
-    analysis = analyze_tooling(project, profiles, kit_json.get("decisions", {}))
+    analysis = analyze_tooling(project, profiles, kit_json.get("decisions", {}),
+                                kit_json.get("tooling_level", "full"))
 
     claude_md = project / "CLAUDE.md"
     sections = list(split_sections(read_text_lossy(claude_md))) if claude_md.is_file() else []
@@ -49,7 +50,8 @@ def cmd_audit(args) -> None:
             "foreign_hooks": foreign_hooks(project),
             "foreign_permissions": extra_allow,
         },
-        "tooling": [a for a in analysis if a["status"] not in ("none", "missing")],
+        "tooling_level": kit_json.get("tooling_level", "full"),
+        "tooling": [a for a in analysis if a["status"] not in ("none", "missing", "level")],
         "missing_tooling": [a for a in analysis if a["status"] == "missing"],
         "pending_conflicts": sum(1 for a in analysis if a["status"] == "pending"),
     }, ensure_ascii=False, indent=2))

@@ -1052,5 +1052,87 @@ class TestRunnerPlaceholder(unittest.TestCase):
                     self.assertEqual(joined, p["commands"]["verify"])
 
 
+class TestToolingLevel(unittest.TestCase):
+    def _setup(self, tmp):
+        t = Path(tmp)
+        apply_bin = apply_bin_of(kit_with_real_profiles(t, "python"))
+        proj = t / "proj"
+        write(proj / "pyproject.toml", "[project]\nname = 'x'\n")
+        return apply_bin, proj
+
+    def _apply(self, apply_bin, proj, ctx, check=True):
+        return run_apply(apply_bin, "apply", "--project", str(proj), "--profiles", "python",
+                         "--context", "-", input=json.dumps(ctx), check=check)
+
+    def test_full_reports_missing_tooling_light_and_none_do_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apply_bin, proj = self._setup(tmp)
+            self.assertTrue(audit(apply_bin, proj)["missing_tooling"])
+            self._apply(apply_bin, proj, {"tooling_level": "light"})
+            report = audit(apply_bin, proj)
+            self.assertEqual({a["concern"] for a in report["missing_tooling"]}, {"typechecker"})  # light keeps it
+            self.assertEqual(report["tooling_level"], "light")
+            self._apply(apply_bin, proj, {"tooling_level": "none"})
+            self.assertEqual(audit(apply_bin, proj)["missing_tooling"], [])
+
+    def test_light_drops_format_and_lint_but_keeps_tests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apply_bin, proj = self._setup(tmp)
+            self._apply(apply_bin, proj, {"tooling_level": "light"})
+            data = kit_json(proj)
+            self.assertEqual(data["format_rules"], [])
+            self.assertEqual(data["lint_rules"], [])
+            self.assertNotIn("ruff", data["verify_command"])
+            self.assertIn("pytest", data["verify_command"])
+            self.assertEqual(data["tooling_level"], "light")
+
+    def test_none_also_skips_typechecker_not_package_manager(self):
+        scripts = str(KIT / "skills" / "claude-devkit" / "scripts")
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        from kitlib.core import load_profile
+        from kitlib.tooling import analyze_tooling
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            write(proj / "pyproject.toml", "[project]\nname = 'x'\n")
+            result = analyze_tooling(proj, [load_profile("python")], {}, "none")
+            by = {a["concern"]: a for a in result}
+            self.assertEqual(by["typechecker"]["effective"], "skip")
+            self.assertEqual(by["formatter"]["status"], "level")
+            self.assertNotEqual(by["package-manager"]["effective"], "skip")
+
+    def test_existing_tool_unaffected_by_level(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            apply_bin = apply_bin_of(kit_with_real_profiles(t, "python"))
+            proj = black_project(t)
+            self._apply(apply_bin, proj, {"tooling_level": "light"})
+            conflict = next(c for c in audit(apply_bin, proj)["tooling"] if c["concern"] == "formatter")
+            self.assertEqual(conflict["status"], "pending")
+
+    def test_explicit_adopt_kit_beats_level(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apply_bin, proj = self._setup(tmp)
+            self._apply(apply_bin, proj, {"tooling_level": "light",
+                                          "decisions": {"python": {"formatter": "adopt_kit"}}})
+            self.assertEqual(kit_json(proj)["format_rules"][0]["command"][0], "ruff")
+
+    def test_invalid_level_aborts_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apply_bin, proj = self._setup(tmp)
+            res = self._apply(apply_bin, proj, {"tooling_level": "heavy"}, check=False)
+            self.assertNotEqual(res.returncode, 0)
+            for word in ("full", "light", "none"):
+                self.assertIn(word, res.stderr)
+            self.assertFalse((proj / ".claude" / "kit.json").exists())
+
+    def test_sync_keeps_level(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apply_bin, proj = self._setup(tmp)
+            self._apply(apply_bin, proj, {"tooling_level": "light"})
+            run_apply(apply_bin, "sync", "--project", str(proj))
+            self.assertEqual(kit_json(proj)["tooling_level"], "light")
+
+
 if __name__ == "__main__":
     unittest.main()

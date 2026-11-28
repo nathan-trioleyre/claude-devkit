@@ -263,6 +263,11 @@ def _is_unsafe_dest_path(dest: str) -> bool:
 # an alternative, the kit must not silently impose its own tool: the user decides, per concern.
 DECISION_CHOICES = ("keep_existing", "adopt_kit", "keep_both", "skip")
 MAX_MARKER_BYTES = 200_000
+# tooling_level: full (default) | light (no formatter/linter) | none (no quality tooling at all).
+# Applies only to concerns where the project has no tool yet; package-manager and tests are never skipped.
+TOOLING_LEVELS = ("full", "light", "none")
+_LIGHT_SKIPPED = frozenset({"formatter", "linter", "lint-config", "analyzers"})
+LEVEL_SKIPPED_CONCERNS = {"light": _LIGHT_SKIPPED, "none": _LIGHT_SKIPPED | {"typechecker"}}
 COMMAND_KEYS_NEEDING_VERIFY = {"install", "dev", "test", "lint", "build"}
 
 

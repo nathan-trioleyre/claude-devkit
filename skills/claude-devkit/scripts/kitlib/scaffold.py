@@ -63,7 +63,8 @@ def _resolve_install_packages(profile: dict, project: Path, pkgs) -> list:
         return pkgs
     if isinstance(pkgs, dict) and pkgs:
         kit_json = load_kit_json(project)
-        analysis = analyze_tooling(project, [profile], kit_json.get("decisions", {}))
+        analysis = analyze_tooling(project, [profile], kit_json.get("decisions", {}),
+                                kit_json.get("tooling_level", "full"))
         pm = next((a["existing"][0]["name"] for a in analysis
                    if a["concern"] == "package-manager" and a["existing"] and a["effective"] == "keep_existing"), None)
         if pm and pm in pkgs:
