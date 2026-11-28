@@ -480,7 +480,8 @@ class TestToolingConflicts(unittest.TestCase):
             _, apply_bin = self._kit_with_preset_profile(t, only_when_installed=True)
             proj = t / "proj"
             write(proj / "pyproject.toml", "[project]\nname = 'x'\n")
-            ctx = json.dumps({"name": "P", "description": "D", "architecture": "A", "gotchas": "G"})
+            ctx = json.dumps({"name": "P", "description": "D", "architecture": "A", "gotchas": "G",
+                              "business": {"purpose": "P"}})
             run_apply(apply_bin, "apply", "--project", str(proj), "--profiles", "pydemo", "--context", "-", input=ctx)
             doc = run_apply(apply_bin, "doctor", "--project", str(proj), check=False)
             self.assertEqual(doc.returncode, 0, doc.stdout)

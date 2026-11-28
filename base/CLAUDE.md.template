@@ -2,6 +2,9 @@
 
 {{DESCRIPTION}}
 
+## Business context
+{{BUSINESS}}
+
 <!-- Keep this file under 60 lines. Offload stack details to .claude/rules/*.md or @path imports. -->
 
 ## Stack

@@ -121,7 +121,7 @@ def cmd_uninstall(args) -> None:
 
     # 4. files that are never deleted automatically
     left = [p for p in ("CLAUDE.md", "CLAUDE.local.md") if (project / p).is_file()]
-    left += [k for k in sorted(kit_json.get("rendered", {})) if k.startswith(".claude/rules/") and (project / k).is_file()]
+    left += [k for k in sorted(kit_json.get("rendered", {})) if k.startswith((".claude/rules/", ".claude/context/")) and (project / k).is_file()]
     for rel in dict.fromkeys(left):
         report.append(f"left      {rel} (yours: review and delete by hand if you want it gone)")
     if (project / ".claude" / "logs").is_dir():

@@ -26,6 +26,13 @@ from .core import (
     write_non_destructive,
     write_text,
 )
+from .business import (
+    merge_business,
+    normalize_business,
+    PROJECT_CONTEXT_LABEL,
+    render_business_summary,
+    render_project_context,
+)
 from .ignore import LOCAL_ARTIFACTS, update_git_exclude, update_gitignore
 from .preflight import preflight
 from .settings import apply_settings, read_org_text
@@ -242,6 +249,8 @@ def run(project: Path, profile_names: list, ctx: dict, dry: bool, *, full: bool,
             report.append(f"! profile '{p['stack']}' is stale or unverified ({age_days(p)}d): consider /claude-devkit-refresh {p['stack']}")
 
     rule_labels = []
+    business = merge_business(previous.get("business", {}), normalize_business(ctx.get("business")))
+    context_labels = []
     effective_versions = {
         name: info["version"]
         for name, info in previous.get("profiles", {}).items()
@@ -265,6 +274,7 @@ def run(project: Path, profile_names: list, ctx: dict, dry: bool, *, full: bool,
             "COMMANDS": render_commands(profiles, ctx.get("commands_override", {})),
             "ARCHITECTURE": ctx.get("architecture") or PLACEHOLDER,
             "PRACTICES": render_practices(profiles, render_ctx),
+            "BUSINESS": render_business_summary(business) or PLACEHOLDER,
             "GOTCHAS": ctx.get("gotchas") or PLACEHOLDER,
             "ORG_RULES": ("\n" + org_rules) if org_rules else "",
             "DATE": date.today().isoformat(),
@@ -279,6 +289,12 @@ def run(project: Path, profile_names: list, ctx: dict, dry: bool, *, full: bool,
         md_label = "CLAUDE.local.md" if is_local else "CLAUDE.md"
         write_non_destructive(project / md_label, md_label, rendered, dry, report,
                               GENERATED_FOOTER_PREFIXES, rendered_state)
+
+        project_ctx = render_project_context(business)
+        if project_ctx:
+            context_labels.append(PROJECT_CONTEXT_LABEL)
+            write_non_destructive(project / PROJECT_CONTEXT_LABEL, PROJECT_CONTEXT_LABEL, project_ctx,
+                                  dry, report, state=rendered_state)
 
         # 2. Modular .claude/rules/<stack>.md (optional, never overwritten)
         for p in profiles:
@@ -307,7 +323,7 @@ def run(project: Path, profile_names: list, ctx: dict, dry: bool, *, full: bool,
         exclude_paths = [
             "CLAUDE.local.md", "CLAUDE.local.md.proposed",
             ".claude/settings.local.json", ".claude/kit.json", ".claude/logs/", ".claude/rules/*.proposed",
-            *LOCAL_ARTIFACTS, *sorted(managed), *rule_labels,
+            ".claude/context/*.proposed", *LOCAL_ARTIFACTS, *sorted(managed), *rule_labels, *context_labels,
         ]
         if mcp_created:
             exclude_paths.append(".mcp.json")
@@ -328,6 +344,8 @@ def run(project: Path, profile_names: list, ctx: dict, dry: bool, *, full: bool,
     bucket.extend(line for line in ignore_added if line not in bucket)
     created = list(dict.fromkeys([*previous.get("created_files", []), *created_ignore]))
     extra = {"added_permissions": recorded_perms, "added_ignore": recorded_ignore, "tooling_level": level}
+    if business:
+        extra["business"] = business
     if created:
         extra["created_files"] = created  # files that did not exist before the kit (uninstall may delete them if left empty)
     write_kit_json(project, profiles, previous, managed, rendered_state, decisions, effective, dry, report, ctx,

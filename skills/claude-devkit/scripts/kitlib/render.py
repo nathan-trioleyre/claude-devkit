@@ -90,6 +90,8 @@ def render_local_delta(values: dict, has_gotchas: bool, template: str) -> str:
     ]
     if values["PRACTICES"] != PLACEHOLDER:
         parts.extend(["", "## Conventions", values["PRACTICES"]])
+    if values["BUSINESS"] != PLACEHOLDER:
+        parts.extend(["", "## Business context", values["BUSINESS"]])
     if has_gotchas:
         parts.extend(["", "## Known Gotchas", values["GOTCHAS"]])
     mandatory = split_sections(template).get("Mandatory Rules", "").replace("{{ORG_RULES}}", values["ORG_RULES"])

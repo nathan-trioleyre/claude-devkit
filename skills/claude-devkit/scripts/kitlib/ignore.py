@@ -13,7 +13,7 @@ KIT_IGNORE_HEADERS = (GITIGNORE_HEADER, EXCLUDE_HEADER)
 # Files the kit (or its skills) generates that must never be committed.
 LOCAL_ARTIFACTS = [".claude/handoff.md", ".claude/settings.json.bak", ".claude/settings.local.json.bak"]
 GITIGNORE_LINES = [".claude/settings.local.json", ".claude/logs/", "CLAUDE.local.md",
-                   "CLAUDE.md.proposed", ".claude/rules/*.proposed", *LOCAL_ARTIFACTS]
+                   "CLAUDE.md.proposed", ".claude/rules/*.proposed", ".claude/context/*.proposed", *LOCAL_ARTIFACTS]
 
 
 def resolve_git_exclude(project: Path) -> Path | None:
