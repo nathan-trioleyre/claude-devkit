@@ -2,7 +2,7 @@
 name: claude-devkit
 description: Configures Claude Code for the current project (CLAUDE.md, rules, permissions, hooks) by detecting its stack and reusing a claude-devkit profile; also runs doctor, sync, and uninstall.
 disable-model-invocation: true
-argument-hint: "[local | doctor | sync | uninstall]"
+argument-hint: "[local | interview | doctor | sync | uninstall]"
 ---
 
 # /claude-devkit: prepare Claude Code for this project
@@ -22,6 +22,7 @@ Only write into the project through `apply.py`, except when merging a user-appro
 **Modes** (from `$ARGUMENTS`):
 - empty: full setup, Steps 0 to 6 below.
 - `local`: full setup in stealth/personal mode for shared team repositories (pass `--local` to `APPLY apply`). Writes `CLAUDE.local.md` and `.claude/settings.local.json`, records exclusions in `.git/info/exclude`, and never touches `.gitignore`, team `CLAUDE.md`, or team `.claude/settings.json`. Later `sync` and `doctor` remember this mode automatically.
+- `interview`: Steps 0, 1, 1b, then Step 1c (interview) and `APPLY apply` with the new context (re-run on an already configured project: answers are pre-filled from `.claude/kit.json`; a changed `project.md` goes to `.proposed`, merged as in Step 5).
 - `doctor`: Step 0, then run `APPLY doctor --project .` and explain each `ISSUE` in plain English. Then propose the right fix: `sync` for outdated hooks/settings, a full `/claude-devkit` for new stacks or refreshed profiles, Step 3b for a `tooling conflict`, and Step 3b (option "adopt the kit") to finish a migration reported as `finish the migration`. Write nothing yourself.
 - `uninstall`: Step 0, then `APPLY uninstall --project . --dry-run`, summarize, ask for confirmation, re-run without `--dry-run`. It removes unmodified kit-managed files, kit hooks, kit-added permissions, kit ignore lines and `kit.json`; `CLAUDE.md`, `CLAUDE.local.md` and `.claude/rules/` are left for manual review (tell the user).
 - `sync`: Step 0, then `APPLY sync --project . --dry-run`, summarize, ask for confirmation, re-run without `--dry-run`. This refreshes kit-managed files only (settings, hooks, agents/commands/rules/skills, `.mcp.json`, `kit.json`); `CLAUDE.md` is not touched. Recorded tooling decisions are respected; a new undecided conflict is reported (`! CONFLICT`): resolve it with Step 3b (`APPLY decide`, then `sync`). If a hook is reported `skipped ... modified locally`, show the diff against the kit's copy and ask before using `--force-hooks`.
@@ -55,10 +56,21 @@ Run `APPLY audit --project .` (JSON). It reports:
 
 If the project has nothing of its own (`existing` empty, no `tooling` entries), skip Step 3b (still run Step 3c in non-local mode for `missing_tooling`, `.editorconfig`, and `.githooks/pre-commit`).
 
-## Step 1c: FAST PATH (first run, non-`sync`/`doctor`)
+## Step 1c: interview (first run and `interview` mode)
+
+Couple the code analysis with a short interview so the harness carries the project's **business context**, not only its stack.
+
+1. **Project-dependent questions.** Pick and word them from what Steps 1 and 1b found: at most 6, one at a time, each with a **pre-filled answer** (from README, manifests, audit) that the user confirms, edits or skips. Ask nothing the code already answers. A library gets no deployment question; a regulated domain (health, finance, personal data) gets a compliance question.
+2. **Candidate topics:** purpose and users; domain vocabulary Claude may misread; business rules never to break; constraints (sensitive data, external integrations, deployment); the tooling level; extras (CI, pre-commit, editorconfig, handled by Step 3c).
+3. **Tooling level** (ask only when relevant, e.g. `audit` lists `missing_tooling`): `full` (formatter, linter, typechecker, strict presets), `light` (no formatter or linter; tests, `verify`, `guard.py` and typechecker stay), `none` (no code-quality tooling except the package manager and tests). A tool the project already uses is unaffected: it still goes through Step 3b.
+4. **Re-runs:** read `.claude/kit.json` (`business`, `tooling_level`) and only ask to confirm or update.
+5. **Never invent.** An unanswered topic stays out (omit the key). Tell the user not to put secrets in the answers. Keep each answer short: `project.md` should stay around 40 lines.
+6. **Output** goes into the Step 3 context JSON: `"business": {"purpose", "users", "glossary", "rules", "constraints"}` (strings) and `"tooling_level": "full|light|none"`.
+
+## Step 1d: FAST PATH (first run, non-`sync`/`doctor`)
 
 After Steps 1 and 1b, show **one** summary table: detected stacks (with/without profile), conflicts with the recommended choice each, missing tooling with the recommended preset, and the files that will be created or proposed. Then ask a single question: **Apply all recommendations / Review one by one / Cancel**.
-- **Apply all**: take every recommendation (Step 3b recommended side, `adopt_kit` for accepted missing tooling), skip the per-item questions, and go to Step 4. Migration plans for `adopt_kit` on an existing tool still need explicit approval (Step 3b).
+- **Apply all**: take every recommendation (business answers are never fabricated: unanswered stays empty) (Step 3b recommended side, `adopt_kit` for accepted missing tooling), skip the per-item questions, and go to Step 4. Migration plans for `adopt_kit` on an existing tool still need explicit approval (Step 3b).
 - **Review one by one**: continue with Steps 2 to 3c as written, one question at a time.
 - **Cancel**: stop, write nothing.
 
@@ -91,11 +103,14 @@ Build the context JSON object:
   "commands_override": { "<stack>": { "test": "actual project command" } },
   "stack_versions": { "<stack>": "11.2" },
   "rule_paths": { "<stack>": ["apps/api/**"] },
-  "decisions": { "<stack>": { "<concern>": "keep_existing | adopt_kit | keep_both | skip" } }
+  "decisions": { "<stack>": { "<concern>": "keep_existing | adopt_kit | keep_both | skip" } },
+  "business": { "purpose": "...", "users": "...", "glossary": "...", "rules": "...", "constraints": "..." },
+  "tooling_level": "full | light | none"
 }
 ```
 
 - `decisions`: the answers from Step 3b, only for concerns the audit listed.
+- `business` and `tooling_level`: the answers from Step 1c; omit what was not answered. They are written to `.claude/context/project.md` (imported by `CLAUDE.md`) and stored in `.claude/kit.json`.
 - Only fill in what you actually read in the code. If you don't know, omit the key: the script inserts `_To be completed._`. Never guess or invent.
 - Include `"rule_paths"` only for multi-stack monorepos when you want stack practices written into path-scoped `.claude/rules/<stack>.md` files instead of inline in `CLAUDE.md` (you can use the globs suggested by `APPLY detect` in `details`).
 - Optional `"stop_verify": false` disables the deterministic `Stop` hook (`verify-stop.py`) for documentation-only or slow repositories (it is enabled by default whenever `verify_command` is non-empty).
@@ -114,7 +129,7 @@ Record every answer in the context JSON (Step 3): `"decisions": { "<stack>": { "
 
 ## Step 3c: offer strict presets for missing tooling (non-local only)
 
-Skip this step completely in `local` mode (`--local` must never modify repo-wide configs).
+Skip this step completely in `local` mode (`--local` must never modify repo-wide configs). With `tooling_level` `light` or `none`, `audit` no longer lists the skipped concerns: do not offer presets for them.
 
 1. Present **one grouped question** for all `missing_tooling` entries: a table of concern, the kit's strict preset (tool, key AI-guardrail rules, files to create, packages/scripts to add) and a recommendation, then ask: **install all / choose per concern / skip all**. A "missing" concern is withheld by the engine until a decision `adopt_kit` is recorded.
    - **Accepted** (preset installed): record `"decisions": {"<stack>": {"<concern>": "adopt_kit"}}` in the Step 3 context JSON, run `APPLY scaffold-tooling --project . --profile <stack> --concern <concern>`, apply any printed `SNIPPET` to `pyproject.toml`/`Cargo.toml` with user approval, and install the listed `install_packages` using the project's package manager (respecting `guard.py` supply-chain rules).
@@ -146,7 +161,7 @@ Provide a brief summary:
 
 ## Rules
 
-- Ask one question at a time, except the fast-path question (Step 1c) and the grouped presets question (Step 3c).
+- Ask one question at a time, except the fast-path question (Step 1d) and the grouped presets question (Step 3c).
 - Never modify files in `KIT/base/` (hooks, base settings): if you think a change is needed, propose it to the user.
 - Never save an unapproved or unvalidated profile.
 - Never remove or replace a tool the project already uses without an explicit `adopt_kit` decision and an approved plan.

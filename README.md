@@ -17,12 +17,19 @@ Afterwards, the kit keeps projects aligned:
 | Command | What it does |
 |---|---|
 | `/claude-devkit` | Initial setup (or full re-run) of a project |
+| `/claude-devkit interview` | Re-asks the project-dependent questions (purpose, users, business rules, constraints, tooling level) and updates `.claude/context/project.md` |
 | `/claude-devkit local` | **Personal, invisible** setup for shared team repos (`CLAUDE.local.md`, `.claude/settings.local.json`, `.git/info/exclude` — never touches `.gitignore`, team `CLAUDE.md`, or team `settings.json`) |
 | `/claude-devkit doctor` | Reports drift: outdated hooks, missing permissions, stale profiles, new stacks, unfilled `CLAUDE.md` sections, unresolved tooling conflicts |
 | `/claude-devkit sync` | Refreshes only kit-managed files (settings, hooks, agents/commands/rules/skills, `.mcp.json`); never touches `CLAUDE.md` |
 | `/claude-devkit uninstall` | Removes unmodified kit-managed files, kit hooks, kit-added permissions, ignore lines and `kit.json` (`apply.py uninstall --project . [--dry-run]`); `CLAUDE.md`, `CLAUDE.local.md` and rules are left for manual review |
 | `/claude-devkit-refresh [stack\|all]` | Re-reads official sources for a profile and proposes updates |
 | `/claude-devkit-learn` | Promotes durable lessons from a project's `CLAUDE.md` back into the kit (profile, `org/`, or `base/`) |
+
+## Interview and business context
+
+After analysing the code, `/claude-devkit` asks up to six **project-dependent** questions, each pre-filled from what it found (purpose and users, domain vocabulary, rules never to break, constraints, tooling level, extras). Answers go into `.claude/context/project.md`, which `CLAUDE.md` imports with `@` (so it stays short), and into `.claude/kit.json`, so later runs only ask to confirm. Nothing is invented: unanswered topics stay empty.
+
+The **tooling level** covers users who want no linter/formatter: `full` (default), `light` (no formatter or linter; tests, `verify`, safety hooks and typechecker stay) or `none` (no code-quality tooling at all except the package manager and tests). A tool the project already uses is never removed by the level.
 
 ## Projects with an existing setup
 
@@ -42,7 +49,7 @@ Four layers: `base/` (all projects) → `org/` (optional, your company) → `pro
 Each layer only **adds** to the previous one. See [org/README.md](org/README.md) for the company layer (shared rules, permissions, MCP servers, agents, commands, modular rules, skills).
 
 In each configured project, the kit sets up these Claude Code building blocks:
-1. **`CLAUDE.md`**: invariants, commands, architecture, and gotchas (40–60 lines target; `@file` imports supported). Memory is Claude Code's native auto-memory; for pausing work, `/handoff` writes a short `.claude/handoff.md` (gitignored), which the SessionStart hook points to.
+1. **`CLAUDE.md`**: invariants, commands, architecture, gotchas and a business-context summary (40–60 lines target; `@file` imports supported; the full business context lives in `.claude/context/project.md`). Memory is Claude Code's native auto-memory; for pausing work, `/handoff` writes a short `.claude/handoff.md` (gitignored), which the SessionStart hook points to.
 2. **`.claude/rules/*.md`**: modular rules scoped by `paths` (monorepos, `base/rules/`, `org/rules/`).
 3. **`.claude/skills/`** (and `commands/`): optional on-demand workflows from `base/` (`/commit`, `/handoff`, `/review`) or `org/`.
 4. **`.claude/agents/` & `.claude/codemap.md`**: isolated subagents from `base/` (`code-reviewer`) or `org/`, plus a compact auto-generated project codemap to save exploration tokens.

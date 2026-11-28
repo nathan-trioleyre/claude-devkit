@@ -79,7 +79,7 @@ def main() -> None:
         sp.add_argument("--no-org", action="store_true", help="ignore the optional org/ layer")
         sp.add_argument("--local", action="store_true", help="local/stealth mode: CLAUDE.local.md, settings.local.json, .git/info/exclude (never touches .gitignore or team CLAUDE.md)")
         if name == "apply":
-            sp.add_argument("--context", help="JSON path or '-' for stdin: name, description, architecture, gotchas, commands_override, rule_paths")
+            sp.add_argument("--context", help="JSON path or '-' for stdin: name, description, architecture, gotchas, commands_override, rule_paths, decisions, business, tooling_level")
         sp.set_defaults(func=func)
 
     p_doctor = sub.add_parser("doctor", help="report drift between a project and the kit")
