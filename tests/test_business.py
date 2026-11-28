@@ -23,7 +23,7 @@ CTX_PATH = ".claude/context/project.md"
 
 class TestBusinessUnits(unittest.TestCase):
     def test_normalize(self):
-        self.assertEqual(normalize_business({"purpose": "  A  ", "users": "", "x": "y"}), {"purpose": "A"})
+        self.assertEqual(normalize_business({"purpose": "  A  ", "users": " ", "x": "y"}), {"purpose": "A", "users": ""})
         self.assertEqual(normalize_business(None), {})
         with self.assertRaises(SystemExit):
             normalize_business({"purpose": 3})
@@ -33,6 +33,10 @@ class TestBusinessUnits(unittest.TestCase):
     def test_merge_overrides_per_field(self):
         self.assertEqual(merge_business({"purpose": "a", "users": "u"}, {"purpose": "b"}),
                          {"purpose": "b", "users": "u"})
+
+    def test_merge_empty_incoming_clears_field(self):
+        self.assertEqual(merge_business({"purpose": "a", "constraints": "HIPAA"}, {"constraints": ""}),
+                         {"purpose": "a"})
 
     def test_render(self):
         self.assertEqual(render_project_context({}), "")
@@ -116,6 +120,30 @@ class TestBusinessApply(unittest.TestCase):
             res = self._apply(apply_bin, proj, {"business": {"purpose": 3}}, check=False)
             self.assertNotEqual(res.returncode, 0)
             self.assertFalse((proj / ".claude" / "kit.json").exists())
+
+    def test_clearing_a_field_on_rerun(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apply_bin, proj = self._setup(tmp)
+            self._apply(apply_bin, proj, {"business": {"purpose": "P", "constraints": "HIPAA"}})
+            self._apply(apply_bin, proj, {"business": {"constraints": ""}})
+            data = json.loads((proj / ".claude" / "kit.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["business"], {"purpose": "P"})
+
+    def test_corrupt_kit_json_values_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apply_bin, proj = self._setup(tmp)
+            self._apply(apply_bin, proj, {})
+            kit_file = proj / ".claude" / "kit.json"
+            for key, bad in (("tooling_level", "heavy"), ("tooling_level", ["light"]), ("business", [])):
+                data = json.loads(kit_file.read_text(encoding="utf-8"))
+                data[key] = bad
+                kit_file.write_text(json.dumps(data), encoding="utf-8")
+                for cmd in ("doctor", "sync", "audit"):
+                    res = run_apply(apply_bin, cmd, "--project", str(proj), check=False)
+                    self.assertNotEqual(res.returncode, 0, (key, bad, cmd))
+                    self.assertIn(key, res.stdout + res.stderr)
+                del data[key]
+                kit_file.write_text(json.dumps(data), encoding="utf-8")
 
     def test_local_mode_excludes_project_md(self):
         with tempfile.TemporaryDirectory() as tmp:

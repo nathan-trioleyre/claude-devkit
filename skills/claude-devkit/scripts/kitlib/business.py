@@ -15,7 +15,7 @@ _SUMMARY_MAX = 160
 
 
 def normalize_business(raw: object) -> dict:
-    """Validate the context's 'business' object: only known fields, string values, empty ones dropped."""
+    """Validate the context's 'business' object: only known fields, string values ('' means: clear the field)."""
     if raw is None:
         return {}
     if not isinstance(raw, dict):
@@ -27,14 +27,14 @@ def normalize_business(raw: object) -> dict:
             continue
         if not isinstance(value, str):
             raise SystemExit(f"--context: business.{key} must be a string.")
-        if value.strip():
-            out[key] = value.strip()
+        out[key] = value.strip()  # an empty string is kept on purpose: it clears the stored field on merge
     return out
 
 
 def merge_business(previous: dict, incoming: dict) -> dict:
     """Incoming answers override per field; previously stored ones are kept otherwise."""
-    return {**{k: v for k, v in (previous or {}).items() if k in BUSINESS_FIELDS}, **incoming}
+    merged = {**{k: v for k, v in (previous or {}).items() if k in BUSINESS_FIELDS}, **incoming}
+    return {k: v for k, v in merged.items() if v}
 
 
 def render_project_context(business: dict) -> str:

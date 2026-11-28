@@ -22,9 +22,9 @@ Only write into the project through `apply.py`, except when merging a user-appro
 **Modes** (from `$ARGUMENTS`):
 - empty: full setup, Steps 0 to 6 below.
 - `local`: full setup in stealth/personal mode for shared team repositories (pass `--local` to `APPLY apply`). Writes `CLAUDE.local.md` and `.claude/settings.local.json`, records exclusions in `.git/info/exclude`, and never touches `.gitignore`, team `CLAUDE.md`, or team `.claude/settings.json`. Later `sync` and `doctor` remember this mode automatically.
-- `interview`: Steps 0, 1, 1b, then Step 1c (interview) and `APPLY apply` with the new context (re-run on an already configured project: answers are pre-filled from `.claude/kit.json`; a changed `project.md` goes to `.proposed`, merged as in Step 5).
+- `interview`: Steps 0, 1, 1b, 1c (answers are pre-filled from `.claude/kit.json`), then Steps 3 to 5 with the **full** Step 3 context rebuilt from the code, not only `business`/`tooling_level` (`apply` re-renders everything: an incomplete context would reset `description`, `architecture`, `commands_override`, and a custom verify command). If `kit.json` has `custom_verify: true`, pass its `verify_command` as `"verify_command"` in the context. A changed `project.md` goes to `.proposed`, merged as in Step 5.
 - `doctor`: Step 0, then run `APPLY doctor --project .` and explain each `ISSUE` in plain English. Then propose the right fix: `sync` for outdated hooks/settings, a full `/claude-devkit` for new stacks or refreshed profiles, Step 3b for a `tooling conflict`, and Step 3b (option "adopt the kit") to finish a migration reported as `finish the migration`. Write nothing yourself.
-- `uninstall`: Step 0, then `APPLY uninstall --project . --dry-run`, summarize, ask for confirmation, re-run without `--dry-run`. It removes unmodified kit-managed files, kit hooks, kit-added permissions, kit ignore lines and `kit.json`; `CLAUDE.md`, `CLAUDE.local.md` and `.claude/rules/` are left for manual review (tell the user).
+- `uninstall`: Step 0, then `APPLY uninstall --project . --dry-run`, summarize, ask for confirmation, re-run without `--dry-run`. It removes unmodified kit-managed files, kit hooks, kit-added permissions, kit ignore lines and `kit.json`; `CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/` and `.claude/context/` are left for manual review (tell the user).
 - `sync`: Step 0, then `APPLY sync --project . --dry-run`, summarize, ask for confirmation, re-run without `--dry-run`. This refreshes kit-managed files only (settings, hooks, agents/commands/rules/skills, `.mcp.json`, `kit.json`); `CLAUDE.md` is not touched. Recorded tooling decisions are respected; a new undecided conflict is reported (`! CONFLICT`): resolve it with Step 3b (`APPLY decide`, then `sync`). If a hook is reported `skipped ... modified locally`, show the diff against the kit's copy and ask before using `--force-hooks`.
 
 ## Step 0: locate the kit
@@ -65,12 +65,13 @@ Couple the code analysis with a short interview so the harness carries the proje
 3. **Tooling level** (ask only when relevant, e.g. `audit` lists `missing_tooling`): `full` (formatter, linter, typechecker, strict presets), `light` (no formatter or linter; tests, `verify`, `guard.py` and typechecker stay), `none` (no code-quality tooling except the package manager and tests). A tool the project already uses is unaffected: it still goes through Step 3b.
 4. **Re-runs:** read `.claude/kit.json` (`business`, `tooling_level`) and only ask to confirm or update.
 5. **Never invent.** An unanswered topic stays out (omit the key). Tell the user not to put secrets in the answers. Keep each answer short: `project.md` should stay around 40 lines.
-6. **Output** goes into the Step 3 context JSON: `"business": {"purpose", "users", "glossary", "rules", "constraints"}` (strings) and `"tooling_level": "full|light|none"`.
+6. **Re-audit with the chosen level.** The audit of Step 1b ran with the level stored in `kit.json` (`full` on a first run). If the user chose another level, run `APPLY audit --project . --tooling-level <level>` again and use that result for Steps 1d and 3c, so skipped concerns are never offered or adopted.
+7. **Output** goes into the Step 3 context JSON: `"business": {"purpose", "users", "glossary", "rules", "constraints"}` (strings) and `"tooling_level": "full|light|none"`.
 
 ## Step 1d: FAST PATH (first run, non-`sync`/`doctor`)
 
 After Steps 1 and 1b, show **one** summary table: detected stacks (with/without profile), conflicts with the recommended choice each, missing tooling with the recommended preset, and the files that will be created or proposed. Then ask a single question: **Apply all recommendations / Review one by one / Cancel**.
-- **Apply all**: take every recommendation (business answers are never fabricated: unanswered stays empty) (Step 3b recommended side, `adopt_kit` for accepted missing tooling), skip the per-item questions, and go to Step 4. Migration plans for `adopt_kit` on an existing tool still need explicit approval (Step 3b).
+- **Apply all**: take every recommendation (Step 3b recommended side, `adopt_kit` for accepted missing tooling), skip the per-item questions, and go to Step 4. Business answers are never fabricated: unanswered stays empty. Migration plans for `adopt_kit` on an existing tool still need explicit approval (Step 3b).
 - **Review one by one**: continue with Steps 2 to 3c as written, one question at a time.
 - **Cancel**: stop, write nothing.
 
@@ -110,7 +111,7 @@ Build the context JSON object:
 ```
 
 - `decisions`: the answers from Step 3b, only for concerns the audit listed.
-- `business` and `tooling_level`: the answers from Step 1c; omit what was not answered. They are written to `.claude/context/project.md` (imported by `CLAUDE.md`) and stored in `.claude/kit.json`.
+- `business` and `tooling_level`: the answers from Step 1c; omit what was not answered (to clear a stored business field, send it as an empty string). They are written to `.claude/context/project.md` (imported by `CLAUDE.md`) and stored in `.claude/kit.json`.
 - Only fill in what you actually read in the code. If you don't know, omit the key: the script inserts `_To be completed._`. Never guess or invent.
 - Include `"rule_paths"` only for multi-stack monorepos when you want stack practices written into path-scoped `.claude/rules/<stack>.md` files instead of inline in `CLAUDE.md` (you can use the globs suggested by `APPLY detect` in `details`).
 - Optional `"stop_verify": false` disables the deterministic `Stop` hook (`verify-stop.py`) for documentation-only or slow repositories (it is enabled by default whenever `verify_command` is non-empty).
@@ -150,7 +151,7 @@ If the dry run shows nothing existing being overwritten or merged (no `.proposed
 
 Re-run the same command without `--dry-run`.
 
-If any `.proposed` file was created (`CLAUDE.md.proposed` or `.claude/rules/<stack>.md.proposed`), an existing file was already present. The report already lists, section by section, what exists only in the kit's version, only in the user's file, or in both with different content. Go through the differing sections: where the user's file contradicts the kit (a convention, a command), ask which wins, one at a time, consistently with the decisions of Step 3b. Merge missing sections into the existing file **without deleting user content** unless the user chose to replace it. Only do so with the user's approval, then delete the `.proposed` file.
+If any `.proposed` file was created (`CLAUDE.md.proposed`, `.claude/rules/<stack>.md.proposed` or `.claude/context/project.md.proposed`), an existing file was already present. The report already lists, section by section, what exists only in the kit's version, only in the user's file, or in both with different content. Go through the differing sections: where the user's file contradicts the kit (a convention, a command), ask which wins, one at a time, consistently with the decisions of Step 3b. Merge missing sections into the existing file **without deleting user content** unless the user chose to replace it. Only do so with the user's approval, then delete the `.proposed` file.
 
 ## Step 6: wrap up
 

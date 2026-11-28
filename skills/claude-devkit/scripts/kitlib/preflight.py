@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .core import load_kit_json, read_json
+from .core import TOOLING_LEVELS, load_kit_json, read_json
 from .settings import read_settings
 
 
@@ -31,4 +31,9 @@ def preflight(project: Path) -> dict:
     for key, kind in (("profiles", dict), ("decisions", dict), ("managed", dict), ("rendered", dict)):
         if key in kit_json and not isinstance(kit_json[key], kind):
             raise SystemExit(f"kit.json: '{key}' must be an object. Fix or delete .claude/kit.json and re-run.")
+    if "tooling_level" in kit_json and kit_json["tooling_level"] not in TOOLING_LEVELS:
+        raise SystemExit(f"kit.json: 'tooling_level' must be one of {', '.join(TOOLING_LEVELS)}. Fix or delete .claude/kit.json.")
+    if "business" in kit_json and not (isinstance(kit_json["business"], dict)
+                                       and all(isinstance(v, str) for v in kit_json["business"].values())):
+        raise SystemExit("kit.json: 'business' must be an object of strings. Fix or delete .claude/kit.json.")
     return kit_json

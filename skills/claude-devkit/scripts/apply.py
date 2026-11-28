@@ -91,6 +91,8 @@ def main() -> None:
     p_audit.add_argument("--project", default=".")
     p_audit.add_argument("--profiles", nargs="*", default=[], help="stacks to audit (default: detected + configured)")
     p_audit.add_argument("--no-org", action="store_true")
+    p_audit.add_argument("--tooling-level", choices=["full", "light", "none"],
+                         help="audit as if this tooling level were chosen (default: the one stored in kit.json)")
     p_audit.set_defaults(func=cmd_audit)
 
     p_decide = sub.add_parser("decide", help="record how a tooling conflict is resolved")

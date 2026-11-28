@@ -1127,6 +1127,16 @@ class TestToolingLevel(unittest.TestCase):
                 self.assertIn(word, res.stderr)
             self.assertFalse((proj / ".claude" / "kit.json").exists())
 
+    def test_audit_tooling_level_flag_overrides_stored_level(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apply_bin, proj = self._setup(tmp)  # never applied: no kit.json yet
+            out = json.loads(run_apply(apply_bin, "audit", "--project", str(proj), "--profiles", "python",
+                                       "--tooling-level", "light").stdout)
+            concerns = {a["concern"] for a in out["missing_tooling"]}
+            self.assertNotIn("formatter", concerns)
+            self.assertNotIn("linter", concerns)
+            self.assertEqual(out["tooling_level"], "light")
+
     def test_sync_keeps_level(self):
         with tempfile.TemporaryDirectory() as tmp:
             apply_bin, proj = self._setup(tmp)
