@@ -24,6 +24,9 @@ Chosen: B, with the interview inside the main flow and re-runnable via `/claude-
 1. Purpose and users (pre-filled from README). 2. Domain vocabulary (optional). 3. Rules never to break
 (optional). 4. Constraints: sensitive data, external integrations, deployment (pre-filled).
 5. Tooling level. 6. Extras (CI, pre-commit, editorconfig: existing Step 3c items).
+The question set is **project-dependent** (approved): Claude picks and words the questions from the
+analysis (a library gets no "deployment" question, a regulated domain gets a compliance question, an
+existing tool skips its extras question) and `project.md` only contains sections that were answered.
 Unknown and unanswered = left empty, never guessed. "Apply all recommendations" skips business
 questions that have no pre-filled value (placeholder kept); it never fabricates them.
 
