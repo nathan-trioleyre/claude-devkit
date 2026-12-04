@@ -1,12 +1,12 @@
 #!/bin/sh
-# claude-devkit pre-commit hook: runs fast repo checks on staged changes without external hook runners.
+# Hook pre-commit de claude-devkit : contrôles rapides sur les fichiers indexés, sans outil externe de gestion de hooks.
 set -e
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR || true)
 [ -z "$staged" ] && exit 0
 
 if command -v gitleaks >/dev/null 2>&1; then
-  # gitleaks >= 8.19 uses `git --staged`; older versions use `protect --staged`
+  # gitleaks >= 8.19 utilise `git --staged` ; les versions plus anciennes utilisent `protect --staged`
   gitleaks git --staged --no-banner 2>/dev/null || gitleaks protect --staged --no-banner
 fi
 

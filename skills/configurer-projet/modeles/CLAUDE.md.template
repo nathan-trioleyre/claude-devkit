@@ -1,0 +1,22 @@
+# <Nom du projet>
+
+<!-- Une à deux phrases : ce que fait le projet et pour qui. -->
+<!-- Test pour chaque ligne de ce fichier : « Claude le trouverait-il en lisant le code, et irait-il vraiment chercher ? » Si oui aux deux, ne l'écris pas. Cible : moins de 60 lignes. -->
+
+@.claude/context/projet.md
+
+## Commandes
+<!-- Les vraies commandes du projet (installer, lancer, tester, linter, vérifier). Une seule commande « vérifier » que Claude lance avant de conclure. -->
+- Vérifier avant de conclure : `<commande>`
+
+## Pièges
+<!-- Ce qui trompe : un endroit du code au comportement surprenant, une dépendance fragile, un piège d'environnement. Seulement des pièges observés. -->
+
+## Règles non négociables
+<!-- Ce qui ne doit jamais arriver ou toujours arriver. Une règle sans exception se met aussi dans un hook ou une règle `deny` de .claude/settings.json : une ligne ici n'est jamais garantie. -->
+
+## Décisions
+<!-- Les choix qu'on ne voit pas dans le code : pourquoi tel outil, tel compromis. -->
+
+## Leçons
+<!-- Format : - [AAAA-MM-JJ] Règle — Cause. À compléter quand Claude se trompe de façon répétée. -->
