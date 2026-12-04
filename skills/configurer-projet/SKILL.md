@@ -46,7 +46,11 @@ Montre d'abord la liste des fichiers avec leur contenu, puis écris-les seulemen
 
 ### Hooks proposés
 
-Chaque hook est une simple commande, sans script : on vise zéro script. S'il en faut malgré tout un (lecture du JSON d'entrée), copie-le dans `.claude/hooks/` du projet, où il appartient au projet comme une config de linter ; relancer `/configurer-projet` propose alors sa mise à jour. Les commandes passent par un shell POSIX (Git Bash sous Windows) : garde une syntaxe POSIX. Un hook s'exécute dans le répertoire courant, qui change si Claude entre dans un sous-dossier : commence chaque commande par `cd "$CLAUDE_PROJECT_DIR" && `.
+Chaque hook doit fonctionner dans les environnements de l'équipe (Linux, macOS, WSL, Git Bash, Windows natif). On vise zéro script quand une commande simple suffit ; dès qu'un hook utilise une logique conditionnelle ou doit tourner à la fois sous Windows natif et POSIX, place un petit script portable dans `.claude/hooks/` écrit dans le runtime déjà présent sur le projet (`python`, `node`, etc.) qui lit `CLAUDE_PROJECT_DIR` depuis l'environnement du processus (sans dépendre du shell). Relancer `/configurer-projet` propose sa mise à jour.
+
+Un hook s'exécute dans le répertoire courant, qui change si Claude entre dans un sous-dossier : chaque commande doit partir de `CLAUDE_PROJECT_DIR` :
+- **Environnement POSIX (Linux, macOS, WSL, Git Bash)** : syntaxe POSIX avec `cd "$CLAUDE_PROJECT_DIR" && ...` (exemples ci-dessous).
+- **Windows natif (`cmd.exe` / PowerShell) ou équipe mixte Windows + POSIX** : éviter les constructions POSIX (`{ ...; }`, `test -f`, `|| true`, `$VAR`). Utiliser un script `.claude/hooks/` dans le runtime du projet (`node .claude/hooks/...` ou `python .claude/hooks/...`) ou, pour une commande simple mono-plateforme, `cd /d "%CLAUDE_PROJECT_DIR%" && ...` (`cmd.exe`) / `Set-Location $env:CLAUDE_PROJECT_DIR; ...` (PowerShell).
 
 - **Formatage**, `PostToolUse` avec le matcher `Edit|Write` : uniquement la commande de formatage du projet (`uv run ruff format .`, `npx prettier --write .`…). Si le formateur est lent sur tout le projet (par exemple `dotnet format`), ne pose pas ce hook : le formatage reste dans la commande « vérifier ».
   ```json
@@ -67,7 +71,7 @@ Chaque hook est une simple commande, sans script : on vise zéro script. S'il en
 2. Un outil équivalent déjà configuré (black au lieu de ruff, par exemple) n'est pas remplacé : le noter dans `## Décisions` du `CLAUDE.md`, et ne proposer le preset que si rien n'est configuré.
 3. **Options**, chacune avec accord :
    - `.editorconfig` si absent : copier `${CLAUDE_SKILL_DIR}/modeles/.editorconfig` ;
-   - hook git pre-commit (contrôles rapides et `gitleaks` s'il est installé), seulement s'il n'existe aucun gestionnaire de hooks git (`.husky/`, `.pre-commit-config.yaml`, `lefthook.yml`, `.githooks/`), si `git config core.hooksPath` n'est pas déjà défini et si `.git/hooks/` ne contient aucun hook réel (autre qu'un fichier `*.sample`) : copier `${CLAUDE_SKILL_DIR}/modeles/pre-commit` dans `.githooks/pre-commit`, le rendre exécutable, puis lancer `git config core.hooksPath .githooks`.
+   - hook git pre-commit (contrôles rapides et `gitleaks` s'il est installé), seulement s'il n'existe aucun gestionnaire de hooks git (`.husky/`, `.pre-commit-config.yaml`, `lefthook.yml`, `.githooks/`), si `git config core.hooksPath` n'est pas déjà défini et si `.git/hooks/` ne contient aucun hook réel (autre qu'un fichier `*.sample`) : copier `${CLAUDE_SKILL_DIR}/modeles/pre-commit` dans `.githooks/pre-commit`, le rendre exécutable (`chmod +x` et `git update-index --chmod=+x .githooks/pre-commit` pour que le bit exécutable soit conservé depuis Windows), puis lancer `git config core.hooksPath .githooks`.
 
 ## Étape 5 : projet qui a déjà une configuration
 

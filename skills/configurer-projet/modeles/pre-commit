@@ -1,5 +1,5 @@
 #!/bin/sh
-# Hook pre-commit de superdev-kit : contrôles rapides sur les fichiers indexés, sans outil externe de gestion de hooks.
+# Hook pre-commit de superdev-kit : contrôles rapides sur les fichiers indexés, multi-environnement (Linux, macOS, Git Bash sous Windows).
 set -e
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR || true)
@@ -13,11 +13,11 @@ fi
 if [ -f "pyproject.toml" ] || [ -f "ruff.toml" ] || [ -f ".ruff.toml" ]; then
   py_files=$(printf '%s\n' "$staged" | grep -E '\.py$' || true)
   if [ -n "$py_files" ] && command -v ruff >/dev/null 2>&1; then
-    printf '%s\n' "$py_files" | xargs ruff check
-    printf '%s\n' "$py_files" | xargs ruff format --check
+    printf '%s\n' "$py_files" | tr '\n' '\0' | xargs -0 ruff check
+    printf '%s\n' "$py_files" | tr '\n' '\0' | xargs -0 ruff format --check
   elif [ -n "$py_files" ] && command -v uv >/dev/null 2>&1; then
-    printf '%s\n' "$py_files" | xargs uv run ruff check
-    printf '%s\n' "$py_files" | xargs uv run ruff format --check
+    printf '%s\n' "$py_files" | tr '\n' '\0' | xargs -0 uv run ruff check
+    printf '%s\n' "$py_files" | tr '\n' '\0' | xargs -0 uv run ruff format --check
   fi
 fi
 
@@ -25,10 +25,10 @@ if [ -f "package.json" ]; then
   js_files=$(printf '%s\n' "$staged" | grep -E '\.(ts|tsx|js|jsx|mjs|cjs)$' || true)
   if [ -n "$js_files" ]; then
     if [ -x "./node_modules/.bin/eslint" ]; then
-      printf '%s\n' "$js_files" | xargs ./node_modules/.bin/eslint
+      printf '%s\n' "$js_files" | tr '\n' '\0' | xargs -0 ./node_modules/.bin/eslint
     fi
     if [ -x "./node_modules/.bin/prettier" ]; then
-      printf '%s\n' "$js_files" | xargs ./node_modules/.bin/prettier --check
+      printf '%s\n' "$js_files" | tr '\n' '\0' | xargs -0 ./node_modules/.bin/prettier --check
     fi
   fi
 fi
@@ -37,5 +37,16 @@ if [ -f "Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
   rs_files=$(printf '%s\n' "$staged" | grep -E '\.rs$' || true)
   if [ -n "$rs_files" ]; then
     cargo fmt --check
+  fi
+fi
+
+if [ -f "go.mod" ] && command -v gofmt >/dev/null 2>&1; then
+  go_files=$(printf '%s\n' "$staged" | grep -E '\.go$' || true)
+  if [ -n "$go_files" ]; then
+    unformatted=$(printf '%s\n' "$go_files" | tr '\n' '\0' | xargs -0 gofmt -l)
+    if [ -n "$unformatted" ]; then
+      printf 'gofmt requis sur :\n%s\n' "$unformatted" >&2
+      exit 1
+    fi
   fi
 fi
