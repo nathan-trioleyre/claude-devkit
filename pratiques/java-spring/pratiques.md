@@ -20,7 +20,7 @@ derniere_verification: 2026-11-28
 - [jugement] Regrouper le code par fonctionnalité (`customer/`, `order/`), comme dans l'organisation type officielle.
 - [jugement] Injection par constructeur (un constructeur unique n'a pas besoin de `@Autowired`).
 - [jugement] Configuration typée avec des records `@ConfigurationProperties` plutôt que des `@Value` éparpillés.
-- [outil] `./mvnw verify` lance le build et les contrôles de qualité liés à `verify` (Spotless `check`, Checkstyle) ; l'équivalent Gradle est `./gradlew check`.
+- [outil] `./mvnw verify` lance le build et les contrôles de qualité liés à `verify` (Spotless `check`, Checkstyle avec `presets/checkstyle.xml.template`) ; l'équivalent Gradle est `./gradlew check`.
 - [outil] Formater avec `./mvnw spotless:apply` (ou `./gradlew spotlessApply`), sans reformater à la main.
 - [jugement] Tests : privilégier les tranches de test (`@WebMvcTest`, `@JsonTest`) à `@SpringBootTest` ; ne pas combiner plusieurs tranches.
 - [jugement] Remplacer des beans dans les tests avec `@MockitoBean` ou `@MockitoSpyBean` ; utiliser Testcontainers pour l'infrastructure réelle.
