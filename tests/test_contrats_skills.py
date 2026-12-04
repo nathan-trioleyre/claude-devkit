@@ -49,6 +49,23 @@ class TestHooksDeConfigurerProjet(unittest.TestCase):
         self.assertIn("déjà défini", self.texte)
         self.assertIn(".git/hooks/", self.texte)
 
+    def test_les_hooks_couvrent_windows_et_posix(self):
+        self.assertIn("Windows natif", self.texte)
+        self.assertIn("POSIX", self.texte)
+
+
+class TestCouvertureDesPresets(unittest.TestCase):
+    def test_chaque_stack_a_un_dossier_presets_non_vide(self):
+        pratiques = RACINE / "pratiques"
+        for stack in sorted(
+            p for p in pratiques.iterdir() if p.is_dir() and p.name != "general"
+        ):
+            with self.subTest(stack=stack.name):
+                templates = list((stack / "presets").glob("*.template"))
+                self.assertTrue(
+                    templates, f"pratiques/{stack.name}/presets/ doit contenir au moins un .template"
+                )
+
 
 class TestAuditPratiques(unittest.TestCase):
     def setUp(self):
