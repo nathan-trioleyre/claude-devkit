@@ -1,8 +1,0 @@
-- Use multi-stage builds to keep the final image small and free of build toolchains.
-- Pin base images to a specific version tag or digest (tags are mutable); keep pins updated (e.g. Dependabot) so you do not miss security fixes.
-- Maintain a `.dockerignore` (`.gitignore`-style patterns) so files irrelevant to the build stay out of the context.
-- Run containers as a non-root `USER` when the service needs no privileges; use explicit UID/GID and avoid `sudo`.
-- Order layers so rarely changing steps come first: copy package manifests/lockfile, install dependencies, then copy source.
-- Never pass secrets via `ENV`/`ARG` (they persist in image layers); use build secret mounts (`RUN --mount=type=secret`) and Compose `secrets` rather than plain environment variables.
-- Validate Compose changes with `docker compose config --quiet` (validates only, prints nothing) before committing.
-- Lint Dockerfiles with `hadolint Dockerfile`; any violation fails the exit code unless `--failure-threshold` is raised.

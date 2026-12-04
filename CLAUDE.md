@@ -1,18 +1,19 @@
 # claude-devkit
 
-Personal kit that configures Claude Code in any project (`/claude-devkit`). See [README.md](README.md).
+Plugin Claude Code (`/claude-devkit:<skill>`) : configuration de projet, audit des bonnes pratiques, guide. Voir [README.md](README.md). Conception : `docs/superpowers/specs/2026-12-04-refonte-plugin-design.md`.
 
-## Commands
-- Test: `python -m unittest discover -s tests -v`
-- Validate profiles: `python skills/claude-devkit/scripts/apply.py validate`
+## Commandes
+- Tests du vérificateur : `python -m unittest discover -s tests -v`
+- Cohérence du dépôt (fiches, skills, manifestes, modèle de settings) : `python outils/verifier.py` (code 0 attendu avant chaque commit)
 
-## Git conventions
-- **Conventional Commits**: `type(scope): subject` in English, imperative, no trailing period.
-  Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Scopes used here: `hooks`, `apply`, `install`, `profiles`, `skills`, `org`.
-- One logical change per commit; keep tests green at the tip of each branch.
-- Commit directly on `main` (personal repo, no branch/PR workflow). Do not push unless asked.
+## Règles
+- Tout est en français. Restent en anglais : `SKILL.md`, `settings.json`, les clés JSON et YAML, les noms d'événements de hook, le contenu des presets d'outils.
+- Une fiche de pratiques (`pratiques/<stack>/pratiques.md`) a un frontmatter (`stack`, `sources`, `derniere_verification`), une section « Choix par défaut (projet neuf) » de 3 à 5 puces et une section « Pratiques » de 20 puces au plus, chacune étiquetée `[outil]` ou `[jugement]`. Détails dans la conception.
+- Jamais de fiche sans source officielle ni sans l'accord de Nathan ; `derniere_verification` ne change qu'après une vraie relecture des sources.
+- `SKILL.md` : moins de 500 lignes, cas d'usage au début de la description.
+- Les hooks posés dans un projet ne dépendent jamais du plugin.
+- Chaque publication incrémente `version` dans `.claude-plugin/plugin.json`.
 
-## Rules
-- Changing `base/` → bump `VERSION`; changing a hook → bump its `claude-devkit-hook-version` marker.
-- Profiles: `practices.md` max 15 lines, sourced from official docs, `last_verified` only after a real check (`/claude-devkit-refresh`).
-- Write files containing backslashes with the Write tool, not shell heredocs (escapes get altered).
+## Git
+- Commits `type(scope): description en français` (types en anglais : `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`), un changement logique par commit.
+- Directement sur `main` (dépôt personnel), sans pousser sauf demande.
