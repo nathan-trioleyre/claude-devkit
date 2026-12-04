@@ -60,7 +60,7 @@ Sont supprimés (tâche 8) : `install.py`, `VERSION`, `base/`, `org/`, `profiles
 
 ---
 
-### Tâche 1 : manifestes du plugin et vérificateur
+### Task 1 : manifestes du plugin et vérificateur
 
 **Fichiers :**
 - Créer : `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `outils/verifier.py`, `tests/test_verifier.py`, `.github/workflows/verifier.yml`, `skills/configurer-projet/modeles/settings.json`
@@ -104,7 +104,7 @@ Règles à vérifier :
 - [ ] **Étape 6 : lancer** les tests (tous verts), puis `python outils/verifier.py`. Résultat attendu : code 0. Seuls les manifestes et le modèle sont vérifiés à ce stade.
 - [ ] **Étape 7 : commit** `feat(plugin): manifestes, modèle de settings et vérificateur`.
 
-### Tâche 2 : migration des 12 fiches de stack
+### Task 2 : migration des 12 fiches de stack
 
 **Fichiers :**
 - Créer : `pratiques/<stack>/pratiques.md` (12), `pratiques/angular/versions/{11,21,22}.md`, `pratiques/nextjs/versions/{12,15,16}.md`
@@ -125,7 +125,7 @@ Règles à vérifier :
 - [ ] **Étape 4 : lancer** `python outils/verifier.py`. Résultat attendu : code 0.
 - [ ] **Étape 5 : commit** `refactor(pratiques): migrer les profils en fiches de pratiques`.
 
-### Tâche 3 : fiches générales
+### Task 3 : fiches générales
 
 **Fichiers :**
 - Créer : `pratiques/general/{solid,base-de-donnees,securite,tests,api}.md`
@@ -139,7 +139,7 @@ Règles à vérifier :
 - [ ] **Étape 3 : lancer** `python outils/verifier.py`. Résultat attendu : code 0.
 - [ ] **Étape 4 : commit** `feat(pratiques): fiches générales sourcées`.
 
-### Tâche 4 : skill `/configurer-projet` et ses modèles
+### Task 4 : skill `/configurer-projet` et ses modèles
 
 **Fichiers :**
 - Créer : `skills/configurer-projet/SKILL.md`, `skills/configurer-projet/modeles/CLAUDE.md`
@@ -164,7 +164,7 @@ Règles à vérifier :
 - [ ] **Étape 4 : relire `SKILL.md`** contre la spec, section par section. Chaque consigne de la spec y figure, et le fichier fait moins de 200 lignes.
 - [ ] **Étape 5 : commit** `feat(skills): /configurer-projet`.
 
-### Tâche 5 : skill `/audit-pratiques`
+### Task 5 : skill `/audit-pratiques`
 
 **Fichiers :**
 - Créer : `skills/audit-pratiques/SKILL.md`
@@ -185,7 +185,7 @@ Règles à vérifier :
 - [ ] **Étape 2 : lancer** `python outils/verifier.py`. Résultat attendu : code 0.
 - [ ] **Étape 3 : commit** `feat(skills): /audit-pratiques`.
 
-### Tâche 6 : skills `/actualiser-pratiques` et `/apprendre`
+### Task 6 : skills `/actualiser-pratiques` et `/apprendre`
 
 **Fichiers :**
 - Créer : `skills/actualiser-pratiques/SKILL.md`, `skills/apprendre/SKILL.md`
@@ -206,7 +206,7 @@ Règles à vérifier :
 - [ ] **Étape 3 : lancer** `python outils/verifier.py`. Résultat attendu : code 0.
 - [ ] **Étape 4 : commit** `feat(skills): /actualiser-pratiques et /apprendre`.
 
-### Tâche 7 : skills `/commit` et `/passation`, puis le guide
+### Task 7 : skills `/commit` et `/passation`, puis le guide
 
 **Fichiers :**
 - Créer : `skills/commit/SKILL.md` (traduction de `base/skills/commit/SKILL.md`), `skills/passation/SKILL.md` (traduction de `base/skills/handoff/SKILL.md`, qui écrit `.claude/passation.md`), `docs/guide/01-principes.md` à `07-installer.md`
@@ -220,7 +220,7 @@ Règles à vérifier :
 - [ ] **Étape 3 : lancer** `python outils/verifier.py`. Résultat attendu : code 0.
 - [ ] **Étape 4 : commit** `docs(guide): guide en français et skills /commit, /passation`.
 
-### Tâche 8 : suppression de l'ancien moteur, README et CLAUDE.md
+### Task 8 : suppression de l'ancien moteur, README et CLAUDE.md
 
 **Fichiers :**
 - Supprimer avec `git rm -r` la liste « Sont supprimés » de la section Structure.
@@ -233,7 +233,7 @@ Règles à vérifier :
 - [ ] **Étape 4 : lancer** `python -m unittest discover -s tests -v` et `python outils/verifier.py`. Résultat attendu : tout est vert et le code vaut 0.
 - [ ] **Étape 5 : commit** `refactor: supprimer l'ancien moteur et réécrire README et CLAUDE.md`.
 
-### Tâche 9 : validation de bout en bout (avec Nathan)
+### Task 9 : validation de bout en bout (avec Nathan)
 
 Pas de code. Cette tâche se fait dans des sessions Claude Code réelles, parce que les skills ne se testent qu'à l'usage.
 
