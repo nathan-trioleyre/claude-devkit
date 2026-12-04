@@ -130,7 +130,7 @@ Appel manuel uniquement (`disable-model-invocation: true`). Étapes :
 3. **Écrire** (après aperçu et accord) :
    - `CLAUDE.md` court (cible < 60 lignes) : commandes, pièges, règles non négociables, décisions non visibles dans le code, `@.claude/context/projet.md`. Pas de pratiques génériques, pas de description d'architecture que le code montre.
    - `.claude/context/projet.md` : le contexte métier de l'interview.
-   - `.claude/settings.json` : règles `deny` sur les secrets (forme compacte : `Read(./.env*)` avec exception `.env.example`, clés, `secrets/**`…), `allow` limité aux commandes du projet, hooks de base (voir plus bas).
+   - `.claude/settings.json` : règles `deny` sur les secrets, listées une à une pour laisser `.env.example` lisible (`.env`, `.env.local`, `.env.*.local`, `.env.production`, clés, `secrets/**`…), `allow` limité aux commandes du projet, hooks de base (voir plus bas).
    - Pour un projet vide : applique la section « Choix par défaut » de la fiche de la stack.
 4. **Linter** : si le projet n'en a pas, proposer le preset `pratiques/<stack>/presets/` et l'installation des dépendances (avec accord).
 5. **Existant** : un fichier déjà présent n'est jamais écrasé ; Claude montre l'écart section par section et fusionne avec accord.
@@ -162,7 +162,7 @@ Appel manuel ou par Claude quand on lui demande d'auditer les pratiques (pas de 
 
 Reprend le `/claude-devkit-refresh` actuel, en français et sans `apply.py` : relire les sources officielles d'une fiche (ou d'une stack sans fiche), proposer les changements ligne par ligne avec leur source, enregistrer après accord, mettre `derniere_verification` à jour.
 
-**Écriture dans le kit** (vaut aussi pour `/apprendre`) : le skill vérifie que son propre dossier (`${CLAUDE_SKILL_DIR}`) se trouve dans un dépôt git qui contient `.claude-plugin/plugin.json` (`git -C <dossier> rev-parse --show-toplevel`). Si oui, c'est la copie de travail de Nathan : il écrit dans `pratiques/` et laisse Nathan relire et commiter. Sinon (plugin installé depuis la marketplace), il n'écrit rien dans le kit : il enregistre la fiche dans le projet (`docs/fiche-pratiques-<stack>.md`) et propose de l'envoyer à Nathan.
+**Écriture dans le kit** (vaut aussi pour `/apprendre`) : un plugin installé est copié dans un cache, quel que soit son mode d'installation ; le skill n'écrit donc dans `pratiques/` que si **la session est ouverte dans le dépôt du kit lui-même** (le dossier courant contient `.claude-plugin/plugin.json` avec `"name": "claude-devkit"`). Il laisse alors Nathan relire et commiter. Partout ailleurs, il n'écrit rien dans le kit : il enregistre la fiche dans le projet (`docs/fiche-pratiques-<stack>.md`) et indique qu'il suffit d'ouvrir le dépôt du kit et de lancer `/actualiser-pratiques` avec ce fichier pour l'intégrer.
 
 ### `/apprendre`
 
@@ -186,7 +186,7 @@ En français, court, avec de petits tableaux ; chaque chapitre cite ses sources 
 ### Distribution
 
 - **Remote** : `/plugin marketplace add <dépôt GitHub>` puis `/plugin install claude-devkit@<marketplace>` ; mises à jour par le gestionnaire de plugins.
-- **Local** : le plugin est chargé depuis son dossier local, pour que `/actualiser-pratiques` et `/apprendre` écrivent dans le dépôt ; il relit et commite.
+- **Local** : le dossier du dépôt est ajouté comme marketplace locale (`/plugin marketplace add E:\Projects\claude-devkit`) ; après une modification, `/plugin marketplace update claude-devkit` recharge le plugin. Pour enrichir la bibliothèque, on ouvre une session dans le dépôt du kit, puis on relit et on commite.
 - La version de `plugin.json` est incrémentée à chaque publication.
 
 ## Choix faits par Claude (à vérifier par Nathan)
@@ -196,7 +196,8 @@ En français, court, avec de petits tableaux ; chaque chapitre cite ses sources 
 - Rapport d'audit écrit dans `docs/` du projet audité.
 - Commits du dépôt : Conventional Commits, type en anglais (`feat`, `fix`…), description en français.
 - Hook de formatage sans script, par une commande écrite dans le projet ; aucun hook du projet ne dépend du plugin.
-- Test « suis-je dans le dépôt du kit ? » par `${CLAUDE_SKILL_DIR}` dans un dépôt git qui contient `.claude-plugin/plugin.json`.
+- Test « suis-je dans le dépôt du kit ? » : le dossier courant de la session contient `.claude-plugin/plugin.json` nommé `claude-devkit` (un plugin installé est toujours copié dans un cache, donc son propre dossier ne le dit pas).
+- Règles `deny` sur les secrets listées une à une (`Read(**/.env)`, `Read(**/.env.local)`…) : une règle `allow` ne peut pas créer d'exception à un `deny`, donc `Read(./.env*)` bloquerait aussi `.env.example`.
 - Plugin et marketplace nommés `claude-devkit`, dépôt `github.com/nathan-trioleyre/claude-devkit` (celui du README actuel).
 - `CLAUDE.md` du dépôt réécrit en français, court : commandes de validation, format d'une fiche, règle « jamais de fiche sans source ni accord ».
 
