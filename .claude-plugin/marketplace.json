@@ -1,0 +1,13 @@
+{
+  "name": "claude-devkit",
+  "owner": {
+    "name": "Nathan Trioleyre"
+  },
+  "plugins": [
+    {
+      "name": "claude-devkit",
+      "source": "./",
+      "description": "Prépare Claude Code pour n'importe quel projet : configuration, audit des bonnes pratiques, guide."
+    }
+  ]
+}

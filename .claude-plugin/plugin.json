@@ -1,0 +1,9 @@
+{
+  "name": "claude-devkit",
+  "version": "2.0.0",
+  "description": "Prépare Claude Code pour n'importe quel projet : configuration, audit des bonnes pratiques, guide.",
+  "author": {
+    "name": "Nathan Trioleyre"
+  },
+  "repository": "https://github.com/nathan-trioleyre/claude-devkit"
+}
