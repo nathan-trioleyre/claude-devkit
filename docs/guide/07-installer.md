@@ -42,7 +42,14 @@ Ils s'appellent `/claude-devkit:<nom>`.
 
 ## Retirer l'ancien kit d'un projet déjà configuré
 
-L'ancienne version du kit (le moteur `apply.py`) a laissé des fichiers dans les projets. Si l'ancien kit est encore installé, la façon la plus sûre est de lancer `/claude-devkit uninstall`, qui retire les fichiers non modifiés. Sinon, retire à la main :
+L'ancienne version du kit (le moteur `apply.py`) a laissé des fichiers dans les projets. Le moteur reste dans l'historique git du dépôt (commit `773634c`, le dernier avant la refonte). Pour retirer proprement ses fichiers, récupère-le dans un dossier à part, puis lance son désinstalleur à blanc depuis le projet à nettoyer (adapte les chemins) :
+
+```powershell
+git -C E:\Projects\claude-devkit worktree add E:\Projects\claude-devkit-ancien 773634c
+python E:\Projects\claude-devkit-ancien\skills\claude-devkit\scripts\apply.py uninstall --project . --dry-run
+```
+
+Relis ce qu'il propose de retirer, relance sans `--dry-run`, puis supprime le dossier avec `git worktree remove`. Il ne retire que les fichiers non modifiés ; pour le reste, ou si tu préfères tout faire à la main :
 
 | À retirer | Remarque |
 |---|---|

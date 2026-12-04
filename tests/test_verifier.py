@@ -193,7 +193,9 @@ class TestFicheVersion(unittest.TestCase):
 
     def test_fiche_version_version_differente_du_fichier(self):
         erreurs = self.verifier(self.version(extra="version: 22"))
-        self.assertTrue(any("version" in e for e in erreurs), erreurs)
+        self.assertTrue(
+            any("version « 22 » différent de « 21 »" in e for e in erreurs), erreurs
+        )
 
 
 class TestFicheGenerale(unittest.TestCase):
@@ -370,7 +372,12 @@ class TestMain(unittest.TestCase):
             ecrire(tmp, "pratiques/go/pratiques.md", fiche(valeur="rust"))
             ecrire(tmp, "skills/mon-skill/SKILL.md", "pas de frontmatter\n")
             erreurs = verifier.verifier_depot(Path(tmp))
-        self.assertGreaterEqual(len(erreurs), 2, erreurs)
+        self.assertTrue(
+            any(e.startswith("pratiques/go/pratiques.md") for e in erreurs), erreurs
+        )
+        self.assertTrue(
+            any(e.startswith("skills/mon-skill/SKILL.md") for e in erreurs), erreurs
+        )
 
 
 if __name__ == "__main__":

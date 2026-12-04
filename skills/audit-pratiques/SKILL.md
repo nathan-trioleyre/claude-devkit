@@ -15,14 +15,14 @@ Tu compares le code du projet aux fiches de pratiques du kit, tu rends un rappor
 
 ## Étape 1 : identifier et charger les fiches
 
-1. Repérer toutes les stacks et leur version majeure dans les manifestes. Pour chaque stack, lire `${CLAUDE_SKILL_DIR}/../../pratiques/<stack>/pratiques.md`, puis `versions/<majeure>.md` s'il existe.
+1. Repérer toutes les stacks et leur version majeure dans les manifestes. Pour chaque stack, lire `${CLAUDE_SKILL_DIR}/../../pratiques/<stack>/pratiques.md`, puis la fiche de version de la majeure exacte (`versions/<majeure>.md`) et chaque fiche de version de majeure inférieure dont le texte dit « et après » : elles restent valables pour les versions suivantes (un projet Next.js 16 charge `16.md` et `15.md`, un projet Angular 22 charge `22.md` et `21.md`).
 2. Une fiche dont `derniere_verification` a plus de 90 jours est **ancienne** : le signaler et proposer `/actualiser-pratiques`, puis continuer.
 3. Choisir parmi `${CLAUDE_SKILL_DIR}/../../pratiques/general/*.md` les fiches pertinentes, en disant lesquelles et pourquoi : `securite` et `tests` toujours ; `solid` pour du code structuré en classes ou modules ; `base-de-donnees` si le projet accède à une base ; `api` s'il expose ou consomme une API HTTP.
 4. **Stack sans fiche** : chercher les bonnes pratiques dans la documentation officielle (WebSearch, WebFetch) pour ce projet, écrire une fiche au format du kit (frontmatter `stack`, `sources`, `derniere_verification`, section « Choix par défaut (projet neuf) » de 3 à 5 puces, section « Pratiques » de 20 puces au plus étiquetées `[outil]` ou `[jugement]`, sources officielles uniquement), la montrer, puis l'enregistrer après accord selon la règle ci-dessous.
 
 ### Règle d'écriture dans le kit
 
-La session est dans le dépôt du kit si le dossier courant contient `.claude-plugin/plugin.json` avec `"name": "claude-devkit"`. Si oui, écrire dans `pratiques/`, puis montrer le diff et laisser l'utilisateur relire et commiter. Sinon, écrire `docs/fiche-pratiques-<stack>.md` dans le projet, sans rien écrire dans le dossier du plugin, et dire d'ouvrir le dépôt du kit et de lancer `/actualiser-pratiques <chemin du fichier>` pour l'intégrer.
+La session est dans le dépôt du kit si le dossier courant contient `.claude-plugin/plugin.json` avec `"name": "claude-devkit"`. Si oui, écrire dans le kit (une fiche de `pratiques/`, le modèle de `skills/configurer-projet/modeles/` ou le guide de `docs/guide/`), puis montrer le diff et laisser l'utilisateur relire et commiter. Sinon, écrire `docs/fiche-pratiques-<stack>.md` dans le projet (ou `docs/lecons-pour-le-kit.md` pour une leçon qui n'est pas une fiche), sans rien écrire dans le dossier du plugin, et dire d'ouvrir le dépôt du kit et de lancer `/actualiser-pratiques <chemin du fichier>` pour l'intégrer.
 
 ## Étape 2 : comparer le code aux pratiques
 
@@ -86,7 +86,7 @@ Propose, avec accord pour chaque modification :
   ```
 - **Pratique déjà respectée** : rien. Claude la voit dans le code.
 
-**Projet multi-stack** : un fichier de règles par stack, avec des `paths:` qui ne se chevauchent pas (par exemple `src/app/**` pour Angular et `api/**` pour C#).
+**Projet multi-stack** : un fichier de règles par stack, avec des `paths:` qui ne se chevauchent pas (par exemple `src/app/**` pour Angular et `api/**` pour C#). Quand deux fiches visent les mêmes fichiers (un framework et `typescript`, par exemple Angular et TypeScript), écris un seul fichier de règles, au nom du framework, qui reprend les deux. Les pratiques `[jugement]` des fiches générales (`securite`, `base-de-donnees`…) vont dans `.claude/rules/general.md`, avec des `paths:` limités aux fichiers concernés.
 
 ## Étape 5 : la suite
 

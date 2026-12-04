@@ -46,16 +46,19 @@ Montre d'abord la liste des fichiers avec leur contenu, puis écris-les seulemen
 
 ### Hooks proposés
 
-Chaque hook est une simple commande, sans script : on vise zéro script. S'il en faut malgré tout un (lecture du JSON d'entrée), copie-le dans `.claude/hooks/` du projet, où il appartient au projet comme une config de linter ; relancer `/configurer-projet` propose alors sa mise à jour. Les commandes passent par un shell POSIX (Git Bash sous Windows) : garde une syntaxe POSIX.
+Chaque hook est une simple commande, sans script : on vise zéro script. S'il en faut malgré tout un (lecture du JSON d'entrée), copie-le dans `.claude/hooks/` du projet, où il appartient au projet comme une config de linter ; relancer `/configurer-projet` propose alors sa mise à jour. Les commandes passent par un shell POSIX (Git Bash sous Windows) : garde une syntaxe POSIX. Un hook s'exécute dans le répertoire courant, qui change si Claude entre dans un sous-dossier : commence chaque commande par `cd "$CLAUDE_PROJECT_DIR" && `.
 
 - **Formatage**, `PostToolUse` avec le matcher `Edit|Write` : uniquement la commande de formatage du projet (`uv run ruff format .`, `npx prettier --write .`…). Si le formateur est lent sur tout le projet (par exemple `dotnet format`), ne pose pas ce hook : le formatage reste dans la commande « vérifier ».
   ```json
-  "PostToolUse": [{"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "uv run ruff format .", "timeout": 30}]}]
+  "PostToolUse": [{"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && uv run ruff format .", "timeout": 30}]}]
   ```
-- **Vérification en fin de tour**, `Stop` : **proposé, désactivé par défaut**. La commande est `<vérifier> 1>&2 || exit 2` : un échec renvoie Claude au travail, ce qui coûte des tokens. À n'activer que si la commande est rapide. Claude Code cesse de bloquer après huit refus consécutifs.
+- **Vérification en fin de tour**, `Stop` : **proposé, désactivé par défaut**. Un échec renvoie Claude au travail, ce qui coûte des tokens : à n'activer que si la commande est rapide. Claude Code cesse de bloquer après huit refus consécutifs. Le détail de l'échec part sur stderr, que Claude reçoit ; la ligne écrite sur stdout évite qu'un échec dont le message contient « No such file » soit pris pour un script introuvable et ne bloque plus.
+  ```json
+  "Stop": [{"hooks": [{"type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && { <vérifier> 1>&2 || { echo 'Vérification échouée : voir le détail ci-dessus.'; exit 2; }; }", "timeout": 120}]}]
+  ```
 - **Note de passation**, `SessionStart` : optionnel, pour les utilisateurs de `/passation`. La commande signale la note seulement si elle existe :
   ```json
-  "SessionStart": [{"hooks": [{"type": "command", "command": "test -f .claude/passation.md && echo 'Note de passation disponible : .claude/passation.md' || true"}]}]
+  "SessionStart": [{"hooks": [{"type": "command", "command": "test -f \"$CLAUDE_PROJECT_DIR/.claude/passation.md\" && echo 'Note de passation disponible : .claude/passation.md' || true"}]}]
   ```
 
 ## Étape 4 : linter, formateur et options
@@ -64,7 +67,7 @@ Chaque hook est une simple commande, sans script : on vise zéro script. S'il en
 2. Un outil équivalent déjà configuré (black au lieu de ruff, par exemple) n'est pas remplacé : le noter dans `## Décisions` du `CLAUDE.md`, et ne proposer le preset que si rien n'est configuré.
 3. **Options**, chacune avec accord :
    - `.editorconfig` si absent : copier `${CLAUDE_SKILL_DIR}/modeles/.editorconfig` ;
-   - hook git pre-commit (contrôles rapides et `gitleaks` s'il est installé), seulement s'il n'existe aucun gestionnaire de hooks git (`.husky/`, `.pre-commit-config.yaml`, `lefthook.yml`, `.githooks/`) : copier `${CLAUDE_SKILL_DIR}/modeles/pre-commit` dans `.githooks/pre-commit`, le rendre exécutable, puis lancer `git config core.hooksPath .githooks`.
+   - hook git pre-commit (contrôles rapides et `gitleaks` s'il est installé), seulement s'il n'existe aucun gestionnaire de hooks git (`.husky/`, `.pre-commit-config.yaml`, `lefthook.yml`, `.githooks/`), si `git config core.hooksPath` n'est pas déjà défini et si `.git/hooks/` ne contient aucun hook réel (autre qu'un fichier `*.sample`) : copier `${CLAUDE_SKILL_DIR}/modeles/pre-commit` dans `.githooks/pre-commit`, le rendre exécutable, puis lancer `git config core.hooksPath .githooks`.
 
 ## Étape 5 : projet qui a déjà une configuration
 
