@@ -1,4 +1,4 @@
-# claude-devkit
+# superdev-kit
 
 Un plugin Claude Code qui prépare n'importe quel projet pour travailler avec Claude (Python, C#, Angular, TypeScript, Next.js, Docker, Rust, Java/Spring, Go, PHP, React/Vite, Vue, et toute autre stack), qui mesure l'écart d'un projet aux bonnes pratiques officielles de sa stack, et qui explique la méthode dans un guide en français.
 
@@ -6,12 +6,12 @@ Un plugin Claude Code qui prépare n'importe quel projet pour travailler avec Cl
 
 | Skill | Rôle |
 |---|---|
-| `/claude-devkit:configurer-projet` | lit le projet, pose quatre questions au plus, écrit un `CLAUDE.md` court et le contexte métier, pose les permissions et hooks de base, propose le linter de la stack |
-| `/claude-devkit:audit-pratiques` | compare le projet à la bibliothèque de pratiques (stack, version, principes généraux) et écrit un rapport d'écarts priorisé, avec preuves |
-| `/claude-devkit:actualiser-pratiques` | relit les sources officielles pour rafraîchir ou créer une fiche de pratiques |
-| `/claude-devkit:apprendre` | remonte dans le kit une leçon durable apprise sur un projet |
-| `/claude-devkit:commit` | un commit propre, vérifié, selon les conventions du projet |
-| `/claude-devkit:passation` | une note d'état avant `/clear` ou la fin d'une session |
+| `/superdev-kit:configurer-projet` | lit le projet, pose quatre questions au plus, écrit un `CLAUDE.md` court et le contexte métier, pose les permissions et hooks de base, propose le linter de la stack |
+| `/superdev-kit:audit-pratiques` | compare le projet à la bibliothèque de pratiques (stack, version, principes généraux) et écrit un rapport d'écarts priorisé, avec preuves |
+| `/superdev-kit:actualiser-pratiques` | relit les sources officielles pour rafraîchir ou créer une fiche de pratiques |
+| `/superdev-kit:apprendre` | remonte dans le kit une leçon durable apprise sur un projet |
+| `/superdev-kit:commit` | un commit propre, vérifié, selon les conventions du projet |
+| `/superdev-kit:passation` | une note d'état avant `/clear` ou la fin d'une session |
 
 La **bibliothèque de pratiques** (`pratiques/`) garde les recherches faites une fois : une fiche par stack, des fiches par version majeure et des fiches générales (SOLID, base de données, sécurité, tests, API), toutes sourcées et datées. Plusieurs projets de la même stack s'en servent sans refaire la recherche.
 
@@ -22,13 +22,13 @@ Le kit ne remplace pas Superpowers : brainstorming, plans, TDD, exécution et re
 Depuis GitHub, dans Claude Code :
 
 ```text
-/plugin marketplace add nathan-trioleyre/claude-devkit
-/plugin install claude-devkit@claude-devkit
+/plugin marketplace add nathan-trioleyre/superdev-kit
+/plugin install superdev-kit@superdev-kit
 ```
 
-En local, pour enrichir la bibliothèque : `/plugin marketplace add E:\Projects\claude-devkit`, puis la même commande d'installation. Ouvre alors ta session dans le dépôt du kit, car un plugin installé est une copie en lecture seule.
+En local, pour enrichir la bibliothèque : `/plugin marketplace add E:\Projects\superdev-kit`, puis la même commande d'installation. Ouvre alors ta session dans le dépôt du kit, car un plugin installé est une copie en lecture seule.
 
-Ensuite, dans n'importe quel projet : `/claude-devkit:configurer-projet`.
+Ensuite, dans n'importe quel projet : `/superdev-kit:configurer-projet`.
 
 ## Le guide
 
@@ -44,7 +44,7 @@ Le dossier [docs/guide/](docs/guide/) explique comment préparer et faire évolu
 
 ## Enrichir la bibliothèque
 
-Ouvre une session dans ce dépôt et lance `/claude-devkit:actualiser-pratiques <stack>` (ou le chemin d'une fiche écrite dans un autre projet). Aucune fiche n'entre sans source officielle ni sans ton accord. Avant de commiter : `python outils/verifier.py`.
+Ouvre une session dans ce dépôt et lance `/superdev-kit:actualiser-pratiques <stack>` (ou le chemin d'une fiche écrite dans un autre projet). Aucune fiche n'entre sans source officielle ni sans ton accord. Avant de commiter : `python outils/verifier.py`.
 
 ## Conception
 

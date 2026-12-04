@@ -5,8 +5,8 @@
 **Depuis GitHub** (toi, ta famille, un collègue). Dans Claude Code :
 
 ```text
-/plugin marketplace add nathan-trioleyre/claude-devkit
-/plugin install claude-devkit@claude-devkit
+/plugin marketplace add nathan-trioleyre/superdev-kit
+/plugin install superdev-kit@superdev-kit
 ```
 
 Si le dépôt est privé, chaque personne doit y avoir accès sur GitHub. Les mises à jour arrivent par le gestionnaire de plugins ; redémarre la session après une installation pour charger les skills.
@@ -14,15 +14,15 @@ Si le dépôt est privé, chaque personne doit y avoir accès sur GitHub. Les mi
 **En local** (pour enrichir la bibliothèque de pratiques) : ajoute le dossier du dépôt comme marketplace.
 
 ```text
-/plugin marketplace add E:\Projects\claude-devkit
-/plugin install claude-devkit@claude-devkit
+/plugin marketplace add E:\Projects\superdev-kit
+/plugin install superdev-kit@superdev-kit
 ```
 
-Après une modification, `/plugin marketplace update claude-devkit` recharge le plugin. Pour que `/claude-devkit:actualiser-pratiques` et `/claude-devkit:apprendre` écrivent dans la bibliothèque, ouvre ta session **dans le dépôt du kit** : un plugin installé est une copie en lecture seule.
+Après une modification, `/plugin marketplace update superdev-kit` recharge le plugin. Pour que `/superdev-kit:actualiser-pratiques` et `/superdev-kit:apprendre` écrivent dans la bibliothèque, ouvre ta session **dans le dépôt du kit** : un plugin installé est une copie en lecture seule.
 
 ## Les skills
 
-Ils s'appellent `/claude-devkit:<nom>`.
+Ils s'appellent `/superdev-kit:<nom>`.
 
 | Skill | Quand |
 |---|---|
@@ -35,9 +35,9 @@ Ils s'appellent `/claude-devkit:<nom>`.
 
 ## Démarrer un projet
 
-1. Ouvre Claude Code dans le projet et lance `/claude-devkit:configurer-projet`. Réponds à l'interview (quatre questions au plus), relis l'aperçu, accepte ou corrige.
+1. Ouvre Claude Code dans le projet et lance `/superdev-kit:configurer-projet`. Réponds à l'interview (quatre questions au plus), relis l'aperçu, accepte ou corrige.
 2. Redémarre la session pour charger les hooks, puis vérifie avec `/hooks`.
-3. Si le code est ancien, lance `/claude-devkit:audit-pratiques` et lis le rapport.
+3. Si le code est ancien, lance `/superdev-kit:audit-pratiques` et lis le rapport.
 4. Pour les changements, suis le cycle du chapitre 5.
 
 ## Retirer l'ancien kit d'un projet déjà configuré
@@ -45,8 +45,8 @@ Ils s'appellent `/claude-devkit:<nom>`.
 L'ancienne version du kit (le moteur `apply.py`) a laissé des fichiers dans les projets. Le moteur reste dans l'historique git du dépôt (commit `773634c`, le dernier avant la refonte). Pour retirer proprement ses fichiers, récupère-le dans un dossier à part, puis lance son désinstalleur à blanc depuis le projet à nettoyer (adapte les chemins) :
 
 ```powershell
-git -C E:\Projects\claude-devkit worktree add E:\Projects\claude-devkit-ancien 773634c
-python E:\Projects\claude-devkit-ancien\skills\claude-devkit\scripts\apply.py uninstall --project . --dry-run
+git -C E:\Projects\superdev-kit worktree add E:\Projects\superdev-kit-ancien 773634c
+python E:\Projects\superdev-kit-ancien\skills\claude-devkit\scripts\apply.py uninstall --project . --dry-run
 ```
 
 Relis ce qu'il propose de retirer, relance sans `--dry-run`, puis supprime le dossier avec `git worktree remove`. Il ne retire que les fichiers non modifiés ; pour le reste, ou si tu préfères tout faire à la main :
@@ -60,7 +60,7 @@ Relis ce qu'il propose de retirer, relance sans `--dry-run`, puis supprime le do
 | `.claude/skills/review`, `commit`, `handoff` | remplacés par les skills du plugin |
 | `.claude/codemap.md` et `.claude/logs/` | produits par l'ancien moteur |
 
-Garde `CLAUDE.md` et `.claude/context/` : relance ensuite `/claude-devkit:configurer-projet` pour les comparer au nouveau modèle. Les liens de l'ancien kit dans `~/.claude/skills/` (`claude-devkit`, `claude-devkit-learn`, `claude-devkit-refresh`) se suppriment sans toucher au dépôt ; sous Windows, ce sont des jonctions :
+Garde `CLAUDE.md` et `.claude/context/` : relance ensuite `/superdev-kit:configurer-projet` pour les comparer au nouveau modèle. Les liens de l'ancien kit dans `~/.claude/skills/` (`claude-devkit`, `claude-devkit-learn`, `claude-devkit-refresh`) se suppriment sans toucher au dépôt ; sous Windows, ce sont des jonctions :
 
 ```powershell
 cmd /c rmdir "$env:USERPROFILE\.claude\skills\claude-devkit"

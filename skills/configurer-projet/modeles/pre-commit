@@ -1,5 +1,5 @@
 #!/bin/sh
-# Hook pre-commit de claude-devkit : contrôles rapides sur les fichiers indexés, sans outil externe de gestion de hooks.
+# Hook pre-commit de superdev-kit : contrôles rapides sur les fichiers indexés, sans outil externe de gestion de hooks.
 set -e
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR || true)

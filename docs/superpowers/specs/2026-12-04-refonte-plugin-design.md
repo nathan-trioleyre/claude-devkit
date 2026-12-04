@@ -1,5 +1,7 @@
 # Conception : refonte de claude-devkit en plugin français, avec audit des bonnes pratiques et guide
 
+> **Renommage (2026-12-04)** : le projet s'appelle désormais `superdev-kit` (plugin, marketplace, dossier, préfixe `/superdev-kit:`). Dans ce document, lire `claude-devkit` comme `superdev-kit`, sauf pour les noms de l'ancien moteur.
+
 Date : 2026-12-04
 Statut : validé par Nathan
 

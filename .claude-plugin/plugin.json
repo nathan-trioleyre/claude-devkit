@@ -1,9 +1,9 @@
 {
-  "name": "claude-devkit",
+  "name": "superdev-kit",
   "version": "2.0.0",
   "description": "Prépare Claude Code pour n'importe quel projet : configuration, audit des bonnes pratiques, guide.",
   "author": {
     "name": "Nathan Trioleyre"
   },
-  "repository": "https://github.com/nathan-trioleyre/claude-devkit"
+  "repository": "https://github.com/nathan-trioleyre/superdev-kit"
 }

@@ -1,6 +1,6 @@
-# claude-devkit
+# superdev-kit
 
-Plugin Claude Code (`/claude-devkit:<skill>`) : configuration de projet, audit des bonnes pratiques, guide. Voir [README.md](README.md). Conception : `docs/superpowers/specs/2026-12-04-refonte-plugin-design.md`.
+Plugin Claude Code (`/superdev-kit:<skill>`) : configuration de projet, audit des bonnes pratiques, guide. Voir [README.md](README.md). Conception : `docs/superpowers/specs/2026-12-04-refonte-plugin-design.md`.
 
 ## Commandes
 - Tests du vérificateur : `python -m unittest discover -s tests -v`

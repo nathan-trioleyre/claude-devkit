@@ -80,7 +80,7 @@ def manifestes_valides(racine):
         racine,
         ".claude-plugin/plugin.json",
         json.dumps(
-            {"name": "claude-devkit", "version": "2.0.0", "description": DESCRIPTION}
+            {"name": "superdev-kit", "version": "2.0.0", "description": DESCRIPTION}
         ),
     )
     ecrire(
@@ -88,11 +88,11 @@ def manifestes_valides(racine):
         ".claude-plugin/marketplace.json",
         json.dumps(
             {
-                "name": "claude-devkit",
+                "name": "superdev-kit",
                 "owner": {"name": "Nathan Trioleyre"},
                 "plugins": [
                     {
-                        "name": "claude-devkit",
+                        "name": "superdev-kit",
                         "source": "./",
                         "description": DESCRIPTION,
                     }
@@ -283,7 +283,7 @@ class TestManifestes(unittest.TestCase):
                 ".claude-plugin/plugin.json",
                 json.dumps(
                     {
-                        "name": "claude-devkit",
+                        "name": "superdev-kit",
                         "version": "2.0",
                         "description": DESCRIPTION,
                     }
@@ -300,9 +300,9 @@ class TestManifestes(unittest.TestCase):
                 ".claude-plugin/marketplace.json",
                 json.dumps(
                     {
-                        "name": "claude-devkit",
+                        "name": "superdev-kit",
                         "owner": {"name": "Nathan Trioleyre"},
-                        "plugins": [{"name": "claude-devkit", "source": "./autre"}],
+                        "plugins": [{"name": "superdev-kit", "source": "./autre"}],
                     }
                 ),
             )

@@ -1,5 +1,7 @@
 # Refonte de claude-devkit en plugin français : plan d'implémentation
 
+> **Renommage (2026-12-04)** : le projet s'appelle désormais `superdev-kit` (plugin, marketplace, dossier, préfixe `/superdev-kit:`). Dans ce document, lire `claude-devkit` comme `superdev-kit`, sauf pour les noms de l'ancien moteur.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Objectif :** remplacer le moteur Python de claude-devkit par un plugin Claude Code en français : six skills en Markdown, une bibliothèque de bonnes pratiques sourcée, des presets de linter et un guide.

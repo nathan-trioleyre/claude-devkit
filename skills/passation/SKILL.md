@@ -16,5 +16,5 @@ argument-hint: "[objectif ou prochaine étape facultatifs]"
    - `## Pièges` : blocages, vérifications en échec, contournements, décisions à retenir ;
    - `## Branche` : le nom de la branche et l'état des changements non commités.
 3. Le fichier ne se commite jamais. Vérifier qu'il est ignoré par git (`git check-ignore .claude/passation.md`) ; sinon, avec l'accord de l'utilisateur, ajouter la ligne `.claude/passation.md` à `.git/info/exclude`.
-4. Afficher la note et dire à l'utilisateur qu'il peut faire `/clear` sans risque. Si un piège est durable, suggérer `/claude-devkit:apprendre`.
-5. Au démarrage de la session suivante, le hook `SessionStart` proposé par `/claude-devkit:configurer-projet` signale la note, s'il a été posé.
+4. Afficher la note et dire à l'utilisateur qu'il peut faire `/clear` sans risque. Si un piège est durable, suggérer `/superdev-kit:apprendre`.
+5. Au démarrage de la session suivante, le hook `SessionStart` proposé par `/superdev-kit:configurer-projet` signale la note, s'il a été posé.

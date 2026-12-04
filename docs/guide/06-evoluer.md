@@ -21,7 +21,7 @@ Un harnais parfait écrit d'avance n'existe pas. Anthropic recommande de partir 
 | Trop de demandes de permission | des `allow` précis ; `/fewer-permission-prompts` en propose à partir de tes sessions |
 | Le contexte se remplit | `/clear` entre les tâches, un sous-agent pour le travail bruyant, `/compact` avec un sujet |
 | Le résultat est bon mais cher | `/effort` plus bas, un modèle léger pour les sous-agents de lecture |
-| La même leçon revient dans plusieurs projets | `/claude-devkit:apprendre` pour la remonter dans le kit |
+| La même leçon revient dans plusieurs projets | `/superdev-kit:apprendre` pour la remonter dans le kit |
 
 ## Où noter une leçon
 
@@ -31,7 +31,7 @@ Dans `## Leçons` du `CLAUDE.md`, au format `- [AAAA-MM-JJ] Règle — Cause`. L
 
 - **Relire `CLAUDE.md` régulièrement** et couper : `/doctor prompt-audit` repère les instructions périmées ou contradictoires.
 - **Supprimer les règles ciblées** de `.claude/rules/` une fois le code remis à niveau.
-- **Rafraîchir les fiches de pratiques** (`/claude-devkit:actualiser-pratiques`) : un audit signale une fiche de plus de 90 jours.
+- **Rafraîchir les fiches de pratiques** (`/superdev-kit:actualiser-pratiques`) : un audit signale une fiche de plus de 90 jours.
 - **Garder la liste des `allow` courte** et relire `/permissions` de temps en temps.
 - **Regarder le coût** : chaque ligne chargée à chaque session se paie à chaque session.
 

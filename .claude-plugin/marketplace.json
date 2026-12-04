@@ -1,11 +1,11 @@
 {
-  "name": "claude-devkit",
+  "name": "superdev-kit",
   "owner": {
     "name": "Nathan Trioleyre"
   },
   "plugins": [
     {
-      "name": "claude-devkit",
+      "name": "superdev-kit",
       "source": "./",
       "description": "Prépare Claude Code pour n'importe quel projet : configuration, audit des bonnes pratiques, guide."
     }

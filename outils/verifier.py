@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vérificateur de cohérence du dépôt claude-devkit.
+"""Vérificateur de cohérence du dépôt superdev-kit.
 
 Contrôle les fiches de pratiques, les skills, les manifestes du plugin et le
 modèle de settings. Bibliothèque standard uniquement (Python 3.9 ou plus).
@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-NOM_PLUGIN = "claude-devkit"
+NOM_PLUGIN = "superdev-kit"
 LIMITE_DESCRIPTION = 1536
 LIMITE_LIGNES_SKILL = 500
 MAX_PRATIQUES = 20

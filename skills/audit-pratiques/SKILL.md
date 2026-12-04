@@ -22,7 +22,7 @@ Tu compares le code du projet aux fiches de pratiques du kit, tu rends un rappor
 
 ### Règle d'écriture dans le kit
 
-La session est dans le dépôt du kit si le dossier courant contient `.claude-plugin/plugin.json` avec `"name": "claude-devkit"`. Si oui, écrire dans le kit (une fiche de `pratiques/`, le modèle de `skills/configurer-projet/modeles/` ou le guide de `docs/guide/`), puis montrer le diff et laisser l'utilisateur relire et commiter. Sinon, écrire `docs/fiche-pratiques-<stack>.md` dans le projet (ou `docs/lecons-pour-le-kit.md` pour une leçon qui n'est pas une fiche), sans rien écrire dans le dossier du plugin, et dire d'ouvrir le dépôt du kit et de lancer `/actualiser-pratiques <chemin du fichier>` pour l'intégrer.
+La session est dans le dépôt du kit si le dossier courant contient `.claude-plugin/plugin.json` avec `"name": "superdev-kit"`. Si oui, écrire dans le kit (une fiche de `pratiques/`, le modèle de `skills/configurer-projet/modeles/` ou le guide de `docs/guide/`), puis montrer le diff et laisser l'utilisateur relire et commiter. Sinon, écrire `docs/fiche-pratiques-<stack>.md` dans le projet (ou `docs/lecons-pour-le-kit.md` pour une leçon qui n'est pas une fiche), sans rien écrire dans le dossier du plugin, et dire d'ouvrir le dépôt du kit et de lancer `/actualiser-pratiques <chemin du fichier>` pour l'intégrer.
 
 ## Étape 2 : comparer le code aux pratiques
 
